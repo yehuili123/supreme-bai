@@ -1193,29 +1193,56 @@ function renderElements(bazi) {
 
 // ============ XiJi (喜忌) Analysis ============
 
+// Map each ten god to its five-element relationship category
+const TEN_GOD_CATEGORY = {
+  '比肩': '比劫', '劫财': '比劫',
+  '食神': '食伤', '伤官': '食伤',
+  '正财': '财', '偏财': '财',
+  '正官': '官杀', '七杀': '官杀',
+  '正印': '印', '偏印': '印'
+};
+
+const TEN_GOD_ADVICE = {
+  '正官': { favor: '遵守规则、考取功名、担任管理职务，适合公职和体制内发展', avoid: '避免正面冲突，不要硬碰硬，多借助长辈或贵人化解官非' },
+  '七杀': { favor: '投身军警、运动竞技、创业拼搏，化压力为动力，适合高强度行业', avoid: '冲动是魔鬼，远离搏命式冒险，学会示弱和控制脾气' },
+  '正财': { favor: '稳定工作、长期储蓄、稳健投资，靠专业能力和时间积累财富', avoid: '不要贪图快钱，避免高风险投机，量入为出' },
+  '偏财': { favor: '投资理财、副业经营、人际应酬，善用人脉资源和商业嗅觉', avoid: '见好就收，不沉迷赌博式投机，财务需有底线保障' },
+  '食神': { favor: '发挥才华、深耕技艺、享受生活，将爱好变成专业', avoid: '切忌安逸散漫不思进取，要有目标驱动' },
+  '伤官': { favor: '创意工作、艺术表达、技术创新，走不寻常路', avoid: '锋芒太露易伤己，控制批判欲，少说多做' },
+  '正印': { favor: '读书深造、拜师学艺、从事教育文化，依赖知识和贵人', avoid: '不要过度依赖他人，学以致用而非纸上谈兵' },
+  '偏印': { favor: '钻研冷门技艺、自学成才、发展独特专长', avoid: '避免自我封闭和过度敏感，多与人交流' },
+  '比肩': { favor: '合伙创业、团队协作、借助同辈力量共同成长', avoid: '避免恶性竞争和意气之争，分清敌友' },
+  '劫财': { favor: '整合人脉、带领团队、短期冲刺项目', avoid: '提防被人分财分权，注意合伙分歧和资金流失' }
+};
+
+function getTenGodFavorability(tg, bodyType) {
+  const cat = TEN_GOD_CATEGORY[tg];
+  if (!cat) return 'neutral';
+
+  if (bodyType === 'strong') {
+    if (cat === '官杀' || cat === '食伤' || cat === '财') return 'favor';
+    if (cat === '印' || cat === '比劫') return 'avoid';
+  } else if (bodyType === 'weak') {
+    if (cat === '印' || cat === '比劫') return 'favor';
+    if (cat === '官杀' || cat === '食伤' || cat === '财') return 'avoid';
+  }
+  return 'neutral';
+}
+
 function renderXiJi(bazi, counts, bodyType) {
   const dmElem = GAN_ELEMENTS[bazi.dayMaster];
   const selfIdx = ELEMENT_NAMES.indexOf(dmElem);
   const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
 
-  // Determine favorable/unfavorable based on body type
-  // generates me (印): (selfIdx + 4) % 5
-  // same as me (比劫): selfIdx
-  // I generate (食伤): (selfIdx + 1) % 5
-  // I control (财): (selfIdx + 2) % 5
-  // controls me (官杀): (selfIdx + 3) % 5
-
+  // --- Element-level analysis (五行层面) ---
   let favorIdxs, avoidIdxs;
   if (bodyType === 'strong') {
-    // 身强: 喜 克泄耗 (官杀、食伤、财), 忌 生扶 (印、比劫)
     favorIdxs = [(selfIdx + 3) % 5, (selfIdx + 1) % 5, (selfIdx + 2) % 5];
     avoidIdxs = [(selfIdx + 4) % 5, selfIdx];
   } else if (bodyType === 'weak') {
-    // 身弱: 喜 生扶 (印、比劫), 忌 克泄耗 (官杀、食伤、财)
     favorIdxs = [(selfIdx + 4) % 5, selfIdx];
     avoidIdxs = [(selfIdx + 3) % 5, (selfIdx + 1) % 5, (selfIdx + 2) % 5];
   } else {
-    // 中和: all elements are relatively fine
     const all = [0, 1, 2, 3, 4];
     favorIdxs = all.filter(i => counts[keys[i]] < 2);
     avoidIdxs = all.filter(i => counts[keys[i]] > 3);
@@ -1226,11 +1253,13 @@ function renderXiJi(bazi, counts, bodyType) {
 
   let html = '';
 
-  // Favorable row
+  // --- Part 1: Element XiJi (五行层面) ---
+  html += '<div style="font-weight:700;font-size:0.9rem;margin-bottom:0.7rem;color:var(--ink);">🌿 五行层面</div>';
+
   html += '<div class="xiji-row">';
-  html += '<span class="xiji-label favor">喜神</span>';
+  html += '<span class="xiji-label favor">喜</span>';
   if (favorIdxs.length === 0) {
-    html += '<span style="color:var(--text-light);font-size:0.85rem;">五行均衡，无特别所喜</span>';
+    html += '<span style="color:var(--text-light);font-size:0.85rem;">五行均衡</span>';
   } else {
     favorIdxs.forEach(i => {
       const key = keys[i];
@@ -1241,11 +1270,10 @@ function renderXiJi(bazi, counts, bodyType) {
   }
   html += '</div>';
 
-  // Avoid row
   html += '<div class="xiji-row">';
-  html += '<span class="xiji-label avoid">忌神</span>';
+  html += '<span class="xiji-label avoid">忌</span>';
   if (avoidIdxs.length === 0) {
-    html += '<span style="color:var(--text-light);font-size:0.85rem;">五行均衡，无特别所忌</span>';
+    html += '<span style="color:var(--text-light);font-size:0.85rem;">五行均衡</span>';
   } else {
     avoidIdxs.forEach(i => {
       const key = keys[i];
@@ -1255,7 +1283,124 @@ function renderXiJi(bazi, counts, bodyType) {
   }
   html += '</div>';
 
-  document.getElementById('xijiContent').innerHTML = html;
+  // --- Part 2: Ten God XiJi (十神层面) ---
+  html += '<div style="font-weight:700;font-size:0.9rem;margin:1.2rem 0 0.7rem;color:var(--ink);">🔮 十神层面</div>';
+
+  // Collect all ten gods appearing in the chart
+  const pillars = [bazi.year, bazi.month, bazi.day, bazi.hour];
+  const allTenGods = new Set();
+  PILLAR_KEYS.forEach((key) => {
+    const p = bazi[key];
+    allTenGods.add(getTenGod(bazi.dayMaster, p.gan));
+    HIDDEN_STEMS[p.zhi].forEach(hs => {
+      allTenGods.add(getTenGod(bazi.dayMaster, hs.gan));
+    });
+  });
+  // Remove empty
+  allTenGods.delete('');
+
+  // Categorize ten gods into favor/avoid
+  const favorGods = [];
+  const avoidGods = [];
+  const neutralGods = [];
+
+  allTenGods.forEach(tg => {
+    const f = getTenGodFavorability(tg, bodyType);
+    if (f === 'favor') favorGods.push(tg);
+    else if (f === 'avoid') avoidGods.push(tg);
+    else neutralGods.push(tg);
+  });
+
+  // Function to render ten god tags with advice
+  function renderTGTags(gods, type) {
+    if (gods.length === 0) return '<span style="color:var(--text-light);font-size:0.85rem;">无</span>';
+    return gods.map(tg => {
+      const style = getTenGodStyle(tg);
+      const cat = TEN_GOD_CATEGORY[tg] || '';
+      const advice = TEN_GOD_ADVICE[tg] || {};
+      const tip = type === 'favor' ? (advice.favor || '') : (advice.avoid || '');
+      const catLabel = cat ? ` [${cat}]` : '';
+      return `<div class="xiji-tag ${type}" style="display:inline-block;margin:3px;padding:6px 12px;border-radius:8px;font-size:0.85rem;line-height:1.5;">
+        <span class="${style}" style="font-weight:700;">${tg}</span><span style="font-size:0.7rem;opacity:0.8;">${catLabel}</span>
+        ${tip ? `<br><span style="font-size:0.72rem;opacity:0.7;">${tip}</span>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  html += '<div class="xiji-row">';
+  html += '<span class="xiji-label favor">喜用</span>';
+  html += renderTGTags(favorGods, 'favor');
+  html += '</div>';
+
+  html += '<div class="xiji-row">';
+  html += '<span class="xiji-label avoid">忌避</span>';
+  html += renderTGTags(avoidGods, 'avoid');
+  html += '</div>';
+
+  if (neutralGods.length > 0) {
+    html += '<div class="xiji-row">';
+    html += '<span class="xiji-label" style="background:rgba(150,150,150,0.1);color:#666;border-color:#ccc;">平</span>';
+    html += neutralGods.map(tg => {
+      const style = getTenGodStyle(tg);
+      const cat = TEN_GOD_CATEGORY[tg] || '';
+      return `<span class="xiji-tag" style="display:inline-block;margin:3px;padding:4px 10px;border-radius:6px;font-size:0.8rem;background:rgba(0,0,0,0.03);border:1px solid #ddd;opacity:0.7;">
+        <span class="${style}">${tg}</span><span style="font-size:0.7rem;"> [${cat}]</span>
+      </span>`;
+    }).join('');
+    html += '</div>';
+  }
+
+  // --- Part 3: Targeted Life Advice ---
+  html += '<div style="font-weight:700;font-size:0.9rem;margin:1.2rem 0 0.7rem;color:var(--ink);">💡 针对性建议</div>';
+
+  // Generate advice based on body type and ten god configuration
+  const bodyLabel = bodyType === 'strong' ? '身强' : bodyType === 'weak' ? '身弱' : '中和';
+  const dmGan = GAN[bazi.dayMaster];
+
+  let adviceHtml = `<p style="font-size:0.85rem;color:var(--text-light);line-height:1.8;margin-bottom:0.8rem;">
+    <strong>${dmGan}日主${bodyLabel}</strong>`;
+
+  if (bodyType === 'strong') {
+    adviceHtml += `，日主得令得地，自身能量充足。喜用<strong style="color:var(--jade)">官杀、食伤、财星</strong>来平衡，忌再逢<strong style="color:var(--red)">印星、比劫</strong>加重过旺。`;
+  } else if (bodyType === 'weak') {
+    adviceHtml += `，日主力量不足，需要<strong style="color:var(--jade)">印星生扶、比劫帮身</strong>来增强自身。忌<strong style="color:var(--red)">官杀克制、食伤泄身、财星耗身</strong>。`;
+  } else {
+    adviceHtml += `，五行较为均衡，宜根据大运走势灵活调整，当前宜补短板。`;
+  }
+  adviceHtml += '</p>';
+
+  // Specific advice based on the ten gods present
+  const hasGuan = allTenGods.has('正官') || allTenGods.has('七杀');
+  const hasCai = allTenGods.has('正财') || allTenGods.has('偏财');
+  const hasShiShang = allTenGods.has('食神') || allTenGods.has('伤官');
+  const hasYin = allTenGods.has('正印') || allTenGods.has('偏印');
+  const hasBiJie = allTenGods.has('比肩') || allTenGods.has('劫财');
+
+  const specificAdvice = [];
+
+  if (bodyType === 'strong') {
+    if (hasGuan) specificAdvice.push('🎯 官杀有力，适合在体制内、大企业担任管理岗，以规矩约束自身');
+    if (hasCai) specificAdvice.push('💰 财星可用，宜积极理财投资，让财富自然增长');
+    if (hasShiShang) specificAdvice.push('🎨 食伤泄秀，才华是你的出口，把精力投入创作和技艺精进');
+    if (hasYin) specificAdvice.push('📚 印星为忌，不要过度依赖学历和证书，实践比书本更重要');
+    if (hasBiJie) specificAdvice.push('🤝 比劫为忌，少合伙、少担保，钱财不要外借，独立决策更佳');
+    if (!hasCai && !hasGuan) specificAdvice.push('⚡ 财官皆弱，身强无制，容易怀才不遇，需主动寻找发挥舞台');
+  } else if (bodyType === 'weak') {
+    if (hasYin) specificAdvice.push('📖 印星为喜，多读书、拜良师、积累知识和证书是上升通道');
+    if (hasBiJie) specificAdvice.push('🤝 比劫帮身，适合团队合作、借助朋友和同事的力量共同成长');
+    if (hasGuan) specificAdvice.push('⚠️ 官杀为忌，不要在高压环境硬撑，学会示弱，多找贵人化解');
+    if (hasCai) specificAdvice.push('💸 财星为忌，先积累能力再谈赚钱，否则钱财难守反受累');
+    if (hasShiShang) specificAdvice.push('😮‍💨 食伤泄身，不要过度消耗，学会保存精力，专注而非分散');
+    if (!hasYin && !hasBiJie) specificAdvice.push('🆘 印比皆弱，容易孤立无援，主动建立支持网络至关重要');
+  }
+
+  adviceHtml += '<div style="font-size:0.83rem;color:var(--text-light);line-height:2;">';
+  specificAdvice.forEach(adv => {
+    adviceHtml += `<div style="margin-bottom:0.3rem;">${adv}</div>`;
+  });
+  adviceHtml += '</div>';
+
+  document.getElementById('xijiContent').innerHTML = html + adviceHtml;
 }
 
 // ============ Recommendations ============
