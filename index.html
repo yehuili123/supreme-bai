@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八字排盘 · Four Pillars of Destiny</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e0c878;
+    --red: #c23b22;
+    --red-light: #e8553d;
+    --jade: #5b8c5a;
+    --water: #3a6b8c;
+    --fire: #d4843a;
+    --earth: #8b7355;
+    --metal: #b8a99a;
+    --text: #2c2416;
+    --text-light: #6b5e4a;
+    --border: #d4c9b5;
+    --shadow: rgba(44, 36, 22, 0.08);
+  }
+
+  body {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--paper);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Ink wash background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(201, 168, 76, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 70%, rgba(58, 107, 140, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(194, 59, 34, 0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+  }
+
+  .header .icon {
+    font-size: 3.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .header h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.25rem;
+  }
+
+  .header .subtitle {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.1rem;
+    color: var(--text-light);
+    letter-spacing: 0.2em;
+    font-weight: 400;
+  }
+
+  .header .divider {
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 1rem auto 0;
+    border-radius: 1px;
+  }
+
+  /* Form Section */
+  .form-card {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 24px var(--shadow);
+  }
+
+  .form-card h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-light);
+    letter-spacing: 0.05em;
+  }
+
+  .form-group input,
+  .form-group select {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.8);
+    color: var(--ink);
+    transition: all 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .form-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236b5e4a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.25rem;
+    cursor: pointer;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 0.85rem 2.5rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s;
+    width: 100%;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--ink) 0%, #3a3020 100%);
+    color: var(--gold-light);
+    box-shadow: 0 4px 16px rgba(26, 26, 26, 0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(26, 26, 26, 0.3);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* Result Section */
+  .result-section {
+    display: none;
+  }
+
+  .result-section.visible {
+    display: block;
+    animation: fadeSlideUp 0.5s ease;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Four Pillars Grid */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+    .header h1 { font-size: 2rem; }
+    .form-card { padding: 1.5rem; }
+  }
+
+  .pillar-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .pillar-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px var(--shadow);
+  }
+
+  .pillar-card .pillar-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .pillar-card .pillar-chars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .pillar-char {
+    display: inline-block;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1.2;
+    transition: color 0.3s;
+  }
+
+  .pillar-char.element-wood { color: #4a7c3f; }
+  .pillar-char.element-fire { color: #d4843a; }
+  .pillar-char.element-earth { color: #a08050; }
+  .pillar-char.element-metal { color: #b8a040; }
+  .pillar-char.element-water { color: #3a6b8c; }
+
+  /* Analysis Card */
+  .analysis-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 24px var(--shadow);
+  }
+
+  .analysis-card h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .analysis-card h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin-left: 0.5rem;
+  }
+
+  /* Five Elements Bar */
+  .elements-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .element-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .element-bar-label {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    min-width: 2.5rem;
+    text-align: right;
+  }
+
+  .element-bar-track {
+    flex: 1;
+    height: 22px;
+    background: rgba(0,0,0,0.04);
+    border-radius: 11px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .element-bar-fill {
+    height: 100%;
+    border-radius: 11px;
+    transition: width 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    min-width: 40px;
+  }
+
+  .element-bar-fill.wood { background: linear-gradient(90deg, #6aab5a, #4a7c3f); }
+  .element-bar-fill.fire { background: linear-gradient(90deg, #e8944a, #d4843a); }
+  .element-bar-fill.earth { background: linear-gradient(90deg, #c4a060, #8b7355); }
+  .element-bar-fill.metal { background: linear-gradient(90deg, #d4c060, #b8a99a); }
+  .element-bar-fill.water { background: linear-gradient(90deg, #5a9bc0, #3a6b8c); }
+
+  .element-bar-count {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    min-width: 5rem;
+    font-weight: 500;
+  }
+
+  /* Day Master highlight */
+  .day-master-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--gold);
+    color: #fff;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  /* XiJi (喜忌) Tags */
+  .xiji-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .xiji-label {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    min-width: 3rem;
+    letter-spacing: 0.06em;
+  }
+
+  .xiji-label.favor { color: var(--red); }
+  .xiji-label.avoid { color: #4a6a8a; }
+
+  .xiji-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .xiji-tag.favor {
+    background: rgba(194, 59, 34, 0.08);
+    color: var(--red);
+    border: 1px solid rgba(194, 59, 34, 0.2);
+  }
+
+  .xiji-tag.avoid {
+    background: rgba(74, 106, 138, 0.06);
+    color: #4a6a8a;
+    border: 1px solid rgba(74, 106, 138, 0.15);
+  }
+
+  /* Recommendation Grid */
+  .reco-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .reco-item {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .reco-item h4 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .reco-item p {
+    font-size: 0.88rem;
+    color: var(--text-light);
+    line-height: 1.7;
+  }
+
+  .reco-item .highlight {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Element dot */
+  .elem-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 2px;
+  }
+  .elem-dot.wood { background: #4a7c3f; }
+  .elem-dot.fire { background: #d4843a; }
+  .elem-dot.earth { background: #a08050; }
+  .elem-dot.metal { background: #b8a040; }
+  .elem-dot.water { background: #3a6b8c; }
+
+  /* Quote Card */
+  .quote-card {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.02));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 14px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quote-card .quote-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    opacity: 0.5;
+  }
+
+  .quote-card blockquote {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text);
+    font-style: italic;
+    margin: 0;
+  }
+
+  .quote-card .quote-author {
+    margin-top: 0.75rem;
+    text-align: right;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    letter-spacing: 0.05em;
+  }
+
+  .quote-card .quote-source {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    opacity: 0.6;
+    margin-top: 0.25rem;
+    text-align: right;
+  }
+
+  /* Ten Gods */
+  .pillar-ten-god {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 0.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 2rem 0;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    opacity: 0.5;
+    letter-spacing: 0.05em;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    z-index: 100;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <span class="icon">☯</span>
+    <h1>八字排盘</h1>
+    <p class="subtitle">Four Pillars of Destiny</p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- Input Form -->
+  <div class="form-card">
+    <h2>📅 输入出生时间</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="year">出生年份</label>
+        <input type="number" id="year" placeholder="1990" min="1900" max="2100" value="1990">
+      </div>
+      <div class="form-group">
+        <label for="month">出生月份</label>
+        <select id="month"></select>
+      </div>
+      <div class="form-group">
+        <label for="day">出生日</label>
+        <select id="day"></select>
+      </div>
+      <div class="form-group">
+        <label for="hour">出生时辰</label>
+        <select id="hour"></select>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="calculateBtn">
+      <span>🔮</span> 开始排盘
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-section" id="resultSection">
+    <!-- Four Pillars -->
+    <div class="pillars-grid" id="pillarsGrid"></div>
+
+    <!-- Day Master & Five Elements -->
+    <div class="analysis-card" id="elementsCard">
+      <h3>五行力量</h3>
+      <div class="elements-bars" id="elementsBars"></div>
+    </div>
+
+    <!-- XiJi Analysis -->
+    <div class="analysis-card" id="xijiCard">
+      <h3>☯ 喜忌分析</h3>
+      <div id="xijiContent"></div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="analysis-card" id="recoCard">
+      <h3>✨ 开运建议</h3>
+      <div class="reco-grid" id="recoGrid"></div>
+    </div>
+
+    <!-- Quote -->
+    <div class="quote-card" id="quoteCard">
+      <span class="quote-icon">📜</span>
+      <blockquote id="quoteText">加载中...</blockquote>
+      <div class="quote-author" id="quoteAuthor"></div>
+      <div class="quote-source" id="quoteSource"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    八字排盘 · 仅供参考娱乐
+  </footer>
+</div>
+
+<script>
+// ============ Ba Zi Calculation Engine ============
+
+const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const GAN_ELEMENTS = ['木','木','火','火','土','土','金','金','水','水'];
+const ZHI_ELEMENTS = ['水','土','木','木','土','火','火','土','金','金','土','水'];
+const GAN_YINYANG = ['阳','阴','阳','阴','阳','阴','阳','阴','阳','阴'];
+const ELEMENT_NAMES = ['木','火','土','金','水'];
+const ELEMENT_COLORS = ['wood','fire','earth','metal','water'];
+
+// Hidden stems in each earthly branch (藏干)
+const HIDDEN_STEMS = [
+  [{ gan: 9, weight: 1 }],                          // 子: 癸
+  [{ gan: 5, weight: 1 }, { gan: 9, weight: 0.5 }, { gan: 7, weight: 0.5 }], // 丑: 己癸辛
+  [{ gan: 0, weight: 1 }, { gan: 2, weight: 0.5 }, { gan: 4, weight: 0.5 }], // 寅: 甲丙戊
+  [{ gan: 1, weight: 1 }],                          // 卯: 乙
+  [{ gan: 4, weight: 1 }, { gan: 1, weight: 0.5 }, { gan: 9, weight: 0.5 }], // 辰: 戊乙癸
+  [{ gan: 2, weight: 1 }, { gan: 6, weight: 0.5 }, { gan: 4, weight: 0.5 }], // 巳: 丙庚戊
+  [{ gan: 3, weight: 1 }, { gan: 5, weight: 0.5 }],                          // 午: 丁己
+  [{ gan: 5, weight: 1 }, { gan: 3, weight: 0.5 }, { gan: 1, weight: 0.5 }], // 未: 己丁乙
+  [{ gan: 6, weight: 1 }, { gan: 8, weight: 0.5 }, { gan: 4, weight: 0.5 }], // 申: 庚壬戊
+  [{ gan: 7, weight: 1 }],                          // 酉: 辛
+  [{ gan: 4, weight: 1 }, { gan: 7, weight: 0.5 }, { gan: 3, weight: 0.5 }], // 戌: 戊辛丁
+  [{ gan: 8, weight: 1 }, { gan: 0, weight: 0.5 }]                           // 亥: 壬甲
+];
+
+// Solar term thresholds for month pillar (approximate day in each solar month)
+// month 0=Jan ... 11=Dec. Threshold day indicates when the solar term month starts.
+const SOLAR_TERM_THRESHOLDS = [6, 4, 6, 5, 6, 6, 7, 7, 8, 8, 7, 7];
+
+// Map Gregorian month to month branch index
+// 寅(2)=Feb~Mar, 卯(3)=Mar~Apr, ..., 丑(1)=Jan~Feb
+function getMonthBranch(month, day) {
+  const m = month - 1;
+  const threshold = SOLAR_TERM_THRESHOLDS[m];
+  // After solar term: branch advances (e.g. 立春 Feb 4 → 寅月)
+  if (day >= threshold) return (m + 1) % 12;
+  return m % 12;
+}
+
+// Month stem using 五虎遁
+function getMonthStem(yearGan, monthBranch) {
+  const firstMonthStem = ((yearGan % 5) * 2 + 2) % 10;
+  return (firstMonthStem + (monthBranch - 2 + 12) % 12) % 10;
+}
+
+// Year pillar
+function getYearPillar(year) {
+  const gan = (year - 4) % 10;
+  const zhi = (year - 4) % 12;
+  return { gan: (gan + 10) % 10, zhi: (zhi + 12) % 12 };
+}
+
+// Day pillar: 1900-01-01 = 甲戌日 (gan=甲=0, zhi=戌=10)
+function getDayPillar(year, month, day) {
+  const ref = new Date(1900, 0, 1);
+  const target = new Date(year, month - 1, day);
+  const diffDays = Math.round((target - ref) / (1000 * 60 * 60 * 24));
+  return {
+    gan: ((0 + diffDays) % 10 + 10) % 10,
+    zhi: ((10 + diffDays) % 12 + 12) % 12
+  };
+}
+
+// Hour pillar
+function getHourPillar(dayGan, hour) {
+  // Convert 24h to 地支时辰
+  let hourBranch;
+  if (hour === 23 || hour === 0) {
+    hourBranch = 0; // 子时 23:00-00:59
+  } else {
+    hourBranch = Math.floor((hour + 1) / 2);
+  }
+  // 五鼠遁: first hour stem based on day stem
+  const firstHourStem = (dayGan % 5) * 2;
+  const hourStem = (firstHourStem + hourBranch) % 10;
+  return { gan: hourStem, zhi: hourBranch };
+}
+
+// ============ Five Elements Analysis ============
+
+function countElements(pillars) {
+  const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+  for (const pillar of pillars) {
+    // Heavenly stem
+    const gElem = GAN_ELEMENTS[pillar.gan];
+    const gKey = ELEMENT_NAMES.indexOf(gElem);
+    counts[keys[gKey]]++;
+
+    // Earthly branch main element
+    const zElem = ZHI_ELEMENTS[pillar.zhi];
+    const zKey = ELEMENT_NAMES.indexOf(zElem);
+    counts[keys[zKey]]++;
+
+    // Hidden stems (weighted)
+    for (const hs of HIDDEN_STEMS[pillar.zhi]) {
+      const hsElem = GAN_ELEMENTS[hs.gan];
+      const hsKey = ELEMENT_NAMES.indexOf(hsElem);
+      counts[keys[hsKey]] += hs.weight * 0.5;
+    }
+  }
+
+  return counts;
+}
+
+// ============ Ten Gods (十神) ============
+
+function getElementIndex(gan) {
+  return Math.floor(gan / 2);
+}
+
+// Relationship: 0=same, 1=I generate, 2=I control, 3=generates me, 4=controls me
+function getRelation(selfElem, otherElem) {
+  if (selfElem === otherElem) return 0; // same
+  if ((selfElem + 1) % 5 === otherElem) return 1; // I generate
+  if ((selfElem + 2) % 5 === otherElem) return 2; // I control
+  if ((otherElem + 1) % 5 === selfElem) return 3; // generates me
+  return 4; // controls me
+}
+
+const TEN_GODS_SAME_YY = ['比肩', '劫财'];
+const TEN_GODS_GENERATE = ['食神', '伤官'];
+const TEN_GODS_GENERATED_BY = ['偏印', '正印'];
+const TEN_GODS_CONTROL = ['偏财', '正财'];
+const TEN_GODS_CONTROLLED_BY = ['七杀', '正官'];
+
+function getTenGod(dayGan, otherGan) {
+  const selfElem = getElementIndex(dayGan);
+  const otherElem = getElementIndex(otherGan);
+  const sameYY = (GAN_YINYANG[dayGan] === GAN_YINYANG[otherGan]) ? 0 : 1;
+  const rel = getRelation(selfElem, otherElem);
+
+  switch (rel) {
+    case 0: return TEN_GODS_SAME_YY[sameYY];
+    case 1: return TEN_GODS_GENERATE[sameYY];
+    case 3: return TEN_GODS_GENERATED_BY[sameYY];
+    case 2: return TEN_GODS_CONTROL[sameYY];
+    case 4: return TEN_GODS_CONTROLLED_BY[sameYY];
+    default: return '';
+  }
+}
+
+// ============ Main Calculation ============
+
+function calculateBaZi(year, month, day, hour) {
+  const yearPillar = getYearPillar(year);
+  const monthBranch = getMonthBranch(month, day);
+  const monthStem = getMonthStem(yearPillar.gan, monthBranch);
+  const monthPillar = { gan: monthStem, zhi: monthBranch };
+  const dayPillar = getDayPillar(year, month, day);
+  const hourPillar = getHourPillar(dayPillar.gan, hour);
+
+  return {
+    year: yearPillar,
+    month: monthPillar,
+    day: dayPillar,
+    hour: hourPillar,
+    dayMaster: dayPillar.gan
+  };
+}
+
+// ============ UI Rendering ============
+
+const PILLAR_NAMES = ['年柱', '月柱', '日柱', '时柱'];
+const PILLAR_KEYS = ['year', 'month', 'day', 'hour'];
+
+function renderPillars(bazi) {
+  const grid = document.getElementById('pillarsGrid');
+  let html = '';
+
+  PILLAR_KEYS.forEach((key, i) => {
+    const p = bazi[key];
+    const gElem = GAN_ELEMENTS[p.gan];
+    const colorClass = 'element-' + ELEMENT_COLORS[ELEMENT_NAMES.indexOf(gElem)];
+    const tenGod = getTenGod(bazi.dayMaster, p.gan);
+    const isDayMaster = key === 'day';
+
+    html += `
+      <div class="pillar-card">
+        <div class="pillar-label">${PILLAR_NAMES[i]}</div>
+        <div class="pillar-chars">
+          <span class="pillar-char ${colorClass}">${GAN[p.gan]}</span>
+          <span class="pillar-char ${colorClass}">${ZHI[p.zhi]}</span>
+        </div>
+        <div class="pillar-ten-god">
+          ${isDayMaster ? '<span style="color:var(--gold);font-weight:600;">日主</span>' : tenGod}
+        </div>
+      </div>
+    `;
+  });
+
+  grid.innerHTML = html;
+}
+
+function renderElements(bazi) {
+  const pillars = [bazi.year, bazi.month, bazi.day, bazi.hour];
+  const counts = countElements(pillars);
+
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const bars = document.getElementById('elementsBars');
+
+  const labels = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+  const emojis = { wood: '🌳', fire: '🔥', earth: '🏔️', metal: '⚜️', water: '💧' };
+
+  let html = '';
+  for (const [key, count] of Object.entries(counts)) {
+    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+    const label = labels[key];
+    html += `
+      <div class="element-bar-row">
+        <span class="element-bar-label">${emojis[key]} ${label}</span>
+        <div class="element-bar-track">
+          <div class="element-bar-fill ${key}" style="width:${Math.max(pct, 8)}%">${pct}%</div>
+        </div>
+        <span class="element-bar-count">
+          ${count.toFixed(1)} 分
+          ${pct >= 35 ? ' ⚠️过旺' : pct <= 10 ? ' ⚡偏弱' : ''}
+        </span>
+      </div>
+    `;
+  }
+
+  bars.innerHTML = html;
+
+  // Day master note
+  const dmElem = GAN_ELEMENTS[bazi.dayMaster];
+  const dmElementName = dmElem;
+  const dmElementKey = ELEMENT_COLORS[ELEMENT_NAMES.indexOf(dmElem)];
+  const dmStrength = counts[dmElementKey];
+  const dmTotal = Object.values(counts).reduce((a, b) => a + b, 0);
+  const dmPct = Math.round((dmStrength / dmTotal) * 100);
+  let bodyType;
+  if (dmPct < 15) bodyType = 'weak';
+  else if (dmPct > 35) bodyType = 'strong';
+  else bodyType = 'balanced';
+
+  bars.insertAdjacentHTML('beforebegin', `
+    <div style="margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <span class="day-master-badge">
+        日主：${GAN[bazi.dayMaster]}（${dmElementName}）
+      </span>
+      <span style="font-size:0.85rem;color:var(--text-light);">
+        日主${dmElementName}气占比 ${dmPct}%
+        ${bodyType === 'weak' ? ' — 身弱，喜印比帮扶' : bodyType === 'strong' ? ' — 身强，喜财官食伤' : ' — 中和'}
+      </span>
+    </div>
+  `);
+
+  // Render XiJi and recommendations
+  renderXiJi(bazi, counts, bodyType);
+  renderRecommendations(bazi, counts, bodyType);
+}
+
+// ============ XiJi (喜忌) Analysis ============
+
+function renderXiJi(bazi, counts, bodyType) {
+  const dmElem = GAN_ELEMENTS[bazi.dayMaster];
+  const selfIdx = ELEMENT_NAMES.indexOf(dmElem);
+  const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
+
+  // Determine favorable/unfavorable based on body type
+  // generates me (印): (selfIdx + 4) % 5
+  // same as me (比劫): selfIdx
+  // I generate (食伤): (selfIdx + 1) % 5
+  // I control (财): (selfIdx + 2) % 5
+  // controls me (官杀): (selfIdx + 3) % 5
+
+  let favorIdxs, avoidIdxs;
+  if (bodyType === 'strong') {
+    // 身强: 喜 克泄耗 (官杀、食伤、财), 忌 生扶 (印、比劫)
+    favorIdxs = [(selfIdx + 3) % 5, (selfIdx + 1) % 5, (selfIdx + 2) % 5];
+    avoidIdxs = [(selfIdx + 4) % 5, selfIdx];
+  } else if (bodyType === 'weak') {
+    // 身弱: 喜 生扶 (印、比劫), 忌 克泄耗 (官杀、食伤、财)
+    favorIdxs = [(selfIdx + 4) % 5, selfIdx];
+    avoidIdxs = [(selfIdx + 3) % 5, (selfIdx + 1) % 5, (selfIdx + 2) % 5];
+  } else {
+    // 中和: all elements are relatively fine
+    const all = [0, 1, 2, 3, 4];
+    favorIdxs = all.filter(i => counts[keys[i]] < 2);
+    avoidIdxs = all.filter(i => counts[keys[i]] > 3);
+  }
+
+  const LABELS = ['木', '火', '土', '金', '水'];
+  const EM = { wood: '🌳', fire: '🔥', earth: '🏔️', metal: '⚜️', water: '💧' };
+
+  let html = '';
+
+  // Favorable row
+  html += '<div class="xiji-row">';
+  html += '<span class="xiji-label favor">喜神</span>';
+  if (favorIdxs.length === 0) {
+    html += '<span style="color:var(--text-light);font-size:0.85rem;">五行均衡，无特别所喜</span>';
+  } else {
+    favorIdxs.forEach(i => {
+      const key = keys[i];
+      const label = LABELS[i];
+      const pct = Math.round((counts[key] / Object.values(counts).reduce((a, b) => a + b, 0)) * 100);
+      html += `<span class="xiji-tag favor">${EM[key]} ${label}${pct < 12 ? '（宜补）' : ''}</span>`;
+    });
+  }
+  html += '</div>';
+
+  // Avoid row
+  html += '<div class="xiji-row">';
+  html += '<span class="xiji-label avoid">忌神</span>';
+  if (avoidIdxs.length === 0) {
+    html += '<span style="color:var(--text-light);font-size:0.85rem;">五行均衡，无特别所忌</span>';
+  } else {
+    avoidIdxs.forEach(i => {
+      const key = keys[i];
+      const label = LABELS[i];
+      html += `<span class="xiji-tag avoid">${EM[key]} ${label}（宜避）</span>`;
+    });
+  }
+  html += '</div>';
+
+  document.getElementById('xijiContent').innerHTML = html;
+}
+
+// ============ Recommendations ============
+
+const RECO_ACCESSORIES = {
+  wood: '绿幽灵、翡翠、橄榄石、绿松石、木质佛珠、竹子饰品',
+  fire: '红玛瑙、红宝石、石榴石、紫水晶、红绳、朱砂',
+  earth: '黄水晶、蜜蜡、虎眼石、陶瓷饰品、和田玉',
+  metal: '白水晶、月光石、银饰、铂金、金属表、铜器',
+  water: '黑曜石、海蓝宝、珍珠、黑玛瑙、砗磲'
+};
+
+const RECO_PLACES = {
+  wood: '杭州、苏州、张家界、日本、东南亚、森林公园、植物园',
+  fire: '三亚、云南、海南、马尔代夫、赤道国家、温泉胜地',
+  earth: '黄山、西安、洛阳、中东地区、山区古镇、梯田景观',
+  metal: '西藏、新疆、瑞士、北欧、高原地区、矿产博物馆',
+  water: '青岛、大连、厦门、冰岛、挪威、海边湖泊、水乡古镇'
+};
+
+const RECO_INDUSTRIES = {
+  wood: '教育、医疗、出版、园艺、环保、中草药、文化创意',
+  fire: '餐饮、能源、互联网、影视传媒、电子科技、照明行业',
+  earth: '房地产、建筑、农业、矿业、陶瓷、金融保险、酒店',
+  metal: '金融、法律、机械制造、珠宝钟表、汽车、精密仪器',
+  water: '物流、贸易、旅游、航运、渔业、广告策划、心理咨询'
+};
+
+function renderRecommendations(bazi, counts, bodyType) {
+  const dmElem = GAN_ELEMENTS[bazi.dayMaster];
+  const selfIdx = ELEMENT_NAMES.indexOf(dmElem);
+  const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
+  const LABELS = ['木', '火', '土', '金', '水'];
+  const EC = ELEMENT_COLORS;
+
+  // Favor elements (based on body type)
+  let favorIdxs;
+  if (bodyType === 'strong') {
+    favorIdxs = [(selfIdx + 3) % 5, (selfIdx + 1) % 5, (selfIdx + 2) % 5];
+  } else if (bodyType === 'weak') {
+    favorIdxs = [(selfIdx + 4) % 5, selfIdx];
+  } else {
+    // Balanced: pick the weakest elements
+    const arr = [0, 1, 2, 3, 4].sort((a, b) => counts[keys[a]] - counts[keys[b]]);
+    favorIdxs = arr.slice(0, 2);
+  }
+
+  // Deduplicate
+  favorIdxs = [...new Set(favorIdxs)];
+
+  const primaryKey = keys[favorIdxs[0]];
+  const primaryLabel = LABELS[favorIdxs[0]];
+  const secondaryInfo = favorIdxs.length > 1
+    ? `辅${LABELS[favorIdxs[1]]}` : '';
+
+  const emoji = { wood: '🌳', fire: '🔥', earth: '🏔️', metal: '⚜️', water: '💧' };
+  const sectionEmoji = { accessories: '💎', places: '🗺️', industries: '💼' };
+
+  let html = `
+    <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--text-light);">
+      基于喜用神分析，推荐以 <span class="elem-dot ${primaryKey}"></span>
+      <strong style="color:var(--text);">${primaryLabel}</strong>${secondaryInfo ? '（主），<strong style="color:var(--text);">' + LABELS[favorIdxs[1]] + '</strong>（辅）' : ''} 为开运方向
+    </div>
+    <div class="reco-grid">
+      <div class="reco-item">
+        <h4>💎 推荐饰品</h4>
+        <p>${RECO_ACCESSORIES[primaryKey]}</p>
+      </div>
+      <div class="reco-item">
+        <h4>🗺️ 推荐去处</h4>
+        <p>${RECO_PLACES[primaryKey]}</p>
+      </div>
+      <div class="reco-item">
+        <h4>💼 推荐行业</h4>
+        <p>${RECO_INDUSTRIES[primaryKey]}</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('recoGrid').innerHTML = html;
+}
+
+// ============ Quote API Integration ============
+
+async function fetchQuote() {
+  const quoteText = document.getElementById('quoteText');
+  const quoteAuthor = document.getElementById('quoteAuthor');
+  const quoteSource = document.getElementById('quoteSource');
+
+  try {
+    // Use Quotable API from public-apis
+    const tags = ['wisdom', 'philosophy', 'life'];
+    const tag = tags[Math.floor(Math.random() * tags.length)];
+    const resp = await fetch(`https://api.quotable.io/random?tags=${tag}&maxLength=120`);
+    if (!resp.ok) throw new Error('API error');
+    const data = await resp.json();
+
+    quoteText.textContent = `"${data.content}"`;
+    quoteAuthor.textContent = `— ${data.author}`;
+    quoteSource.textContent = 'via Quotable API';
+  } catch {
+    // Fallback quotes
+    const fallbacks = [
+      { text: '"知人者智，自知者明。胜人者有力，自胜者强。"', author: '— 老子《道德经》', source: '中华经典' },
+      { text: '"天行健，君子以自强不息。"', author: '— 《周易》', source: '中华经典' },
+      { text: '"命自我立，福自己求。"', author: '— 《了凡四训》', source: '中华经典' },
+      { text: '"一阴一阳之谓道。"', author: '— 《周易·系辞》', source: '中华经典' },
+      { text: '"人法地，地法天，天法道，道法自然。"', author: '— 老子《道德经》', source: '中华经典' },
+      { text: '"积善之家，必有余庆。"', author: '— 《周易》', source: '中华经典' },
+    ];
+    const fallback = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+    quoteText.textContent = fallback.text;
+    quoteAuthor.textContent = fallback.author;
+    quoteSource.textContent = fallback.source;
+  }
+}
+
+// ============ Event Handlers ============
+
+function initForm() {
+  const monthSelect = document.getElementById('month');
+  const daySelect = document.getElementById('day');
+  const hourSelect = document.getElementById('hour');
+
+  // Populate months
+  for (let i = 1; i <= 12; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${i}月`;
+    monthSelect.appendChild(opt);
+  }
+  monthSelect.value = 1;
+
+  // Populate days
+  function updateDays() {
+    const y = parseInt(document.getElementById('year').value) || 1990;
+    const m = parseInt(monthSelect.value) || 1;
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const current = parseInt(daySelect.value) || 1;
+    daySelect.innerHTML = '';
+    for (let i = 1; i <= daysInMonth; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${i}日`;
+      daySelect.appendChild(opt);
+    }
+    daySelect.value = Math.min(current, daysInMonth);
+  }
+
+  // Populate hours (Chinese 时辰)
+  const shichen = [
+    '子时 23:00-00:59', '丑时 01:00-02:59', '寅时 03:00-04:59',
+    '卯时 05:00-06:59', '辰时 07:00-08:59', '巳时 09:00-10:59',
+    '午时 11:00-12:59', '未时 13:00-14:59', '申时 15:00-16:59',
+    '酉时 17:00-18:59', '戌时 19:00-20:59', '亥时 21:00-22:59'
+  ];
+  const defaultHourIndex = 6; // 午时
+
+  shichen.forEach((sc, i) => {
+    const opt = document.createElement('option');
+    opt.value = i === 0 ? 0 : (i === 0 ? 23 : i * 2 - 1);
+    // Map to approximate middle hour of each 时辰
+    const hourMap = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
+    opt.value = hourMap[i];
+    opt.textContent = sc;
+    hourSelect.appendChild(opt);
+  });
+  hourSelect.value = 12; // default 午时
+
+  document.getElementById('year').addEventListener('input', updateDays);
+  monthSelect.addEventListener('change', updateDays);
+  updateDays();
+
+  // Calculate button
+  document.getElementById('calculateBtn').addEventListener('click', () => {
+    const year = parseInt(document.getElementById('year').value);
+    const month = parseInt(monthSelect.value);
+    const day = parseInt(daySelect.value);
+    const hour = parseInt(hourSelect.value);
+
+    if (!year || year < 1900 || year > 2100) {
+      showToast('请输入1900-2100之间的年份');
+      return;
+    }
+
+    const bazi = calculateBaZi(year, month, day, hour);
+
+    renderPillars(bazi);
+    renderElements(bazi);
+
+    const resultSection = document.getElementById('resultSection');
+    resultSection.classList.add('visible');
+    resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    fetchQuote();
+  });
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ============ Init ============
+
+document.addEventListener('DOMContentLoaded', () => {
+  initForm();
+});
+</script>
+
+</body>
+</html>
