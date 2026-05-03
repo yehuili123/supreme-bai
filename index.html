@@ -541,6 +541,73 @@
     margin-top: 0.25rem;
     letter-spacing: 0.05em;
   }
+  .pillar-ten-god-zhi {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    opacity: 0.8;
+    margin-top: 0.15rem;
+  }
+  .pillar-hidden-stems {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    opacity: 0.65;
+    margin-top: 0.12rem;
+    line-height: 1.4;
+  }
+  .pillar-hidden-stems span { margin: 0 2px; }
+
+  /* Ten God Colors */
+  .tg-ji { color: #7d8c6e; }        /* 吉神 - 正官正印正财食神比肩 */
+  .tg-xiong { color: #c23b22; }     /* 凶神 - 七杀伤官劫财偏印 */
+  .tg-cai { color: #c9a84c; }       /* 偏财 - gold tone */
+
+  /* Ten Gods Table */
+  .tengod-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+  }
+  .tengod-table th {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.05em;
+  }
+  .tengod-table td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  .tengod-table .tg-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .tengod-table .tg-dim {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    opacity: 0.7;
+  }
+
+  /* Pattern Card */
+  .pattern-badge {
+    display: inline-block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid var(--gold);
+    color: var(--ink);
+    margin: 4px;
+  }
+  .pattern-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    line-height: 1.7;
+    margin-top: 0.8rem;
+  }
 
   /* Footer */
   .footer {
@@ -644,6 +711,12 @@
   <div class="result-section" id="resultSection">
     <!-- Four Pillars -->
     <div class="pillars-grid" id="pillarsGrid"></div>
+
+    <!-- Ten Gods Table -->
+    <div class="analysis-card" id="tengodCard">
+      <h3>🔮 十神关系</h3>
+      <div id="tengodContent"></div>
+    </div>
 
     <!-- Day Master & Five Elements -->
     <div class="analysis-card" id="elementsCard">
@@ -846,6 +919,14 @@ function calculateBaZi(year, month, day, hour) {
 const PILLAR_NAMES = ['年柱', '月柱', '日柱', '时柱'];
 const PILLAR_KEYS = ['year', 'month', 'day', 'hour'];
 
+function getTenGodStyle(tg) {
+  // Color-code ten gods: favorable gods in green, challenging in red, neutral in gold
+  if (['正官','正印','正财','食神'].includes(tg)) return 'tg-ji';
+  if (['七杀','伤官','劫财','偏印'].includes(tg)) return 'tg-xiong';
+  if (['偏财'].includes(tg)) return 'tg-cai';
+  return '';
+}
+
 function renderPillars(bazi) {
   const grid = document.getElementById('pillarsGrid');
   let html = '';
@@ -854,8 +935,25 @@ function renderPillars(bazi) {
     const p = bazi[key];
     const gElem = GAN_ELEMENTS[p.gan];
     const colorClass = 'element-' + ELEMENT_COLORS[ELEMENT_NAMES.indexOf(gElem)];
-    const tenGod = getTenGod(bazi.dayMaster, p.gan);
+    const tenGodGan = getTenGod(bazi.dayMaster, p.gan);
     const isDayMaster = key === 'day';
+
+    // 地支十神: use main hidden stem (primary qi)
+    const mainQi = HIDDEN_STEMS[p.zhi][0];
+    const mainQiName = GAN[mainQi.gan];
+    const tenGodZhi = getTenGod(bazi.dayMaster, mainQi.gan);
+    const tgZhiStyle = getTenGodStyle(tenGodZhi);
+
+    // 藏干十神: all hidden stems
+    const hiddenHtml = HIDDEN_STEMS[p.zhi].map(hs => {
+      const hsName = GAN[hs.gan];
+      const hsTG = getTenGod(bazi.dayMaster, hs.gan);
+      const hsStyle = getTenGodStyle(hsTG);
+      const weightStr = hs.weight < 1 ? `<span style="opacity:0.65">${hs.weight}</span>` : '';
+      return `<span class="${hsStyle}">${hsName}${weightStr}·${hsTG}</span>`;
+    }).join(' ');
+
+    const tgGanStyle = getTenGodStyle(tenGodGan);
 
     html += `
       <div class="pillar-card">
@@ -865,13 +963,173 @@ function renderPillars(bazi) {
           <span class="pillar-char ${colorClass}">${ZHI[p.zhi]}</span>
         </div>
         <div class="pillar-ten-god">
-          ${isDayMaster ? '<span style="color:var(--gold);font-weight:600;">日主</span>' : tenGod}
+          <span class="${isDayMaster ? '' : tgGanStyle}">${isDayMaster ? '<span style="color:var(--gold);font-weight:600;">日主</span>' : tenGodGan}</span>
+        </div>
+        <div class="pillar-ten-god-zhi">
+          支: <span class="${tgZhiStyle}">${tenGodZhi}</span>（${mainQiName}）
+        </div>
+        <div class="pillar-hidden-stems">
+          ${hiddenHtml}
         </div>
       </div>
     `;
   });
 
   grid.innerHTML = html;
+}
+
+// ============ Ten Gods Summary Table ============
+
+function getTenGodMeaning(tg) {
+  const meanings = {
+    '比肩': '兄弟姐妹、同辈助力、竞争',
+    '劫财': '朋友、合作、分财、竞争激烈',
+    '食神': '才华、口福、享受、温和创造力',
+    '伤官': '叛逆、才华横溢、不拘一格、冲动',
+    '正财': '稳定收入、妻子、勤俭积累',
+    '偏财': '横财、投资、慷慨、商业头脑',
+    '正官': '官运、纪律、责任感、正直',
+    '七杀': '压力、权威、挑战、魄力、冲动',
+    '正印': '学识、慈悲、母亲、贵人扶持',
+    '偏印': '特殊技能、玄学、孤僻、独特思维'
+  };
+  return meanings[tg] || '';
+}
+
+function getTenGodCategory(tg) {
+  if (['正官','正印','正财','食神','比肩'].includes(tg)) return '吉';
+  if (['七杀','伤官','劫财','偏印'].includes(tg)) return '凶';
+  if (['偏财'].includes(tg)) return '平';
+  return '';
+}
+
+function renderTenGods(bazi) {
+  const pillars = [bazi.year, bazi.month, bazi.day, bazi.hour];
+  const dayGan = bazi.dayMaster;
+
+  // Collect all ten gods relationships
+  const rows = [];
+  PILLAR_KEYS.forEach((key, i) => {
+    const p = bazi[key];
+    const tgGan = getTenGod(dayGan, p.gan);
+    const mainQi = HIDDEN_STEMS[p.zhi][0];
+    const tgZhi = getTenGod(dayGan, mainQi.gan);
+
+    rows.push({
+      pillar: PILLAR_NAMES[i],
+      gan: GAN[p.gan],
+      zhi: ZHI[p.zhi],
+      tgGan,
+      tgZhi,
+      zhiMainQi: GAN[mainQi.gan],
+      catGan: getTenGodCategory(tgGan),
+      catZhi: getTenGodCategory(tgZhi),
+      styleGan: getTenGodStyle(tgGan),
+      styleZhi: getTenGodStyle(tgZhi)
+    });
+  });
+
+  let html = `<table class="tengod-table">
+    <thead><tr>
+      <th></th><th>天干</th><th>十神</th><th>吉凶</th>
+      <th>地支</th><th>主气</th><th>十神</th><th>吉凶</th>
+    </tr></thead><tbody>`;
+
+  rows.forEach((r, i) => {
+    const isDM = i === 2; // day pillar
+    html += `<tr>
+      <td style="font-weight:700">${r.pillar}</td>
+      <td>${r.gan}</td>
+      <td class="tg-label ${r.styleGan}">${isDM ? '日主' : r.tgGan}</td>
+      <td class="tg-dim">${isDM ? '—' : r.catGan}</td>
+      <td>${r.zhi}</td>
+      <td>${r.zhiMainQi}</td>
+      <td class="tg-label ${r.styleZhi}">${r.tgZhi}</td>
+      <td class="tg-dim">${r.catZhi}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+
+  // Add legend
+  html += `<div style="margin-top:1rem;font-size:0.8rem;color:var(--text-light);line-height:1.8;">
+    <div style="font-weight:700;margin-bottom:0.5rem;">📖 十神速查</div>`;
+
+  const uniqueGods = [...new Set(rows.flatMap(r => [r.tgGan, r.tgZhi]))].filter(g => g);
+  uniqueGods.forEach(tg => {
+    const cat = getTenGodCategory(tg);
+    const catColor = cat === '吉' ? 'var(--jade)' : cat === '凶' ? 'var(--red)' : 'var(--gold)';
+    html += `<div>
+      <span class="${getTenGodStyle(tg)}" style="font-weight:600;">${tg}</span>
+      <span style="color:${catColor};margin-left:4px;">[${cat}]</span>
+      — ${getTenGodMeaning(tg)}
+    </div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('tengodContent').innerHTML = html;
+}
+
+// ============ Pattern Analysis (格局) ============
+
+function analyzePattern(bazi) {
+  const monthPillar = bazi.month;
+  const dayGan = bazi.dayMaster;
+
+  // Month pillar heavenly stem ten god = 月令格局 primary
+  const monthTenGod = getTenGod(dayGan, monthPillar.gan);
+
+  // Month branch main qi ten god
+  const monthMainQi = HIDDEN_STEMS[monthPillar.zhi][0];
+  const monthZhiTenGod = getTenGod(dayGan, monthMainQi.gan);
+
+  // Determine pattern type
+  const patternName = monthTenGod;
+  const patternZhi = monthZhiTenGod;
+
+  // Pattern interpretations
+  const patternMap = {
+    '正官': { name: '正官格', desc: '为人正直守信，有责任心，适合公职管理。正官为喜则官运亨通，为忌则压力缠身。' },
+    '七杀': { name: '七杀格', desc: '魄力十足，敢作敢为，有领导力但需制化。七杀有制为贵，无制则冲动惹祸。' },
+    '正财': { name: '正财格', desc: '勤俭务实，理财能力强，适合经商。正财为喜则财富稳定，为忌则为财所困。' },
+    '偏财': { name: '偏财格', desc: '商业头脑灵活，善于投资，财来财去。偏财为喜则横发，为忌则财务起伏大。' },
+    '食神': { name: '食神格', desc: '才华出众，温和有福，享受生活。食神为喜则技艺生财，为忌则安逸懒散。' },
+    '伤官': { name: '伤官格', desc: '聪明绝顶，创造力强，不拘一格。伤官为喜则才华横溢，为忌则叛逆伤己。' },
+    '正印': { name: '正印格', desc: '学识渊博，心地善良，贵人缘好。正印为喜则事业有成，为忌则过于依赖。' },
+    '偏印': { name: '偏印格', desc: '思维独特，有特殊才能和直觉。偏印为喜则技艺超群，为忌则孤僻自闭。' },
+    '比肩': { name: '建禄格', desc: '自力更生，独立自主，不靠他人。比肩为喜则得人相助，为忌则竞争重重。' },
+    '劫财': { name: '羊刃格', desc: '性格刚烈，执行力强，敢拼敢闯。劫财为喜则凝聚人心，为忌则破财招灾。' }
+  };
+
+  const tg = patternMap[patternName] || { name: patternName + '格', desc: '月令格局，需结合其他十神综合判断。' };
+
+  return {
+    patternName: tg.name,
+    patternDesc: tg.desc,
+    monthGanTG: patternName,
+    monthZhiTG: patternZhi,
+    monthGan: GAN[monthPillar.gan],
+    monthZhi: ZHI[monthPillar.zhi],
+    monthZhiQi: GAN[monthMainQi.gan]
+  };
+}
+
+function renderPattern(bazi) {
+  const pa = analyzePattern(bazi);
+
+  let html = `
+    <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <span class="pattern-badge">${pa.patternName}</span>
+      <span style="font-size:0.8rem;color:var(--text-light);">
+        月柱 ${pa.monthGan}${pa.monthZhi} ·
+        天干${pa.monthGanTG} ·
+        地支主气${pa.monthZhiQi}为${pa.monthZhiTG}
+      </span>
+    </div>
+    <p class="pattern-desc">${pa.patternDesc}</p>
+  `;
+
+  document.getElementById('tengodContent').insertAdjacentHTML('beforeend', html);
 }
 
 function renderElements(bazi) {
@@ -1186,6 +1444,8 @@ function initForm() {
     const bazi = calculateBaZi(year, month, day, hour);
 
     renderPillars(bazi);
+    renderTenGods(bazi);
+    renderPattern(bazi);
     renderElements(bazi);
 
     const resultSection = document.getElementById('resultSection');
