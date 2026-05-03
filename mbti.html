@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 人格探索者 — 发现你的隐藏人格</title>
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --card: #1a1a2e;
+    --text: #e0e0e0;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --gold: #f59e0b;
+    --pink: #ec4899;
+    --green: #10b981;
+    --red: #ef4444;
+    --radius: 20px;
+    --shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  .top-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: rgba(26,26,46,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-link {
+    color: #888;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    transition: all 0.3s;
+  }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-link.active { color: #fff; background: rgba(124,58,237,0.2); }
+  .nav-sep { color: #333; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Animated background */
+  .bg-animation {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.3;
+    animation: blobFloat 20s infinite ease-in-out;
+  }
+  .bg-blob:nth-child(1) { width:600px; height:600px; background:var(--accent); top:-200px; left:-100px; animation-delay:0s; }
+  .bg-blob:nth-child(2) { width:500px; height:500px; background:var(--accent2); bottom:-200px; right:-100px; animation-delay:-8s; }
+  .bg-blob:nth-child(3) { width:400px; height:400px; background:var(--pink); top:50%; left:50%; animation-delay:-15s; }
+
+  @keyframes blobFloat {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    25% { transform: translate(100px,-50px) scale(1.1); }
+    50% { transform: translate(0,80px) scale(0.9); }
+    75% { transform: translate(-80px,-30px) scale(1.05); }
+  }
+
+  /* Container */
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Welcome Screen */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeSlideIn 0.6s ease-out; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .welcome-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 48px 36px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(20px);
+  }
+
+  .logo-icon { font-size: 72px; margin-bottom: 16px; display: block; }
+
+  .welcome-card h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .welcome-card .subtitle {
+    color: #888;
+    font-size: 1rem;
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 36px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 24px rgba(124,58,237,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 32px rgba(124,58,237,0.6);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.12);
+  }
+
+  .btn-sm {
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    border-radius: 30px;
+  }
+
+  /* Feature badges */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 32px;
+    text-align: center;
+  }
+  .feature-item {
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    padding: 18px 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .feature-item .fi-icon { font-size: 28px; display: block; margin-bottom: 8px; }
+  .feature-item .fi-label { font-size: 0.8rem; color: #999; }
+
+  /* Quiz Screen */
+  .quiz-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(20px);
+  }
+
+  .progress-bar-wrap {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 28px;
+  }
+
+  .question-number {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 18px 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(124,58,237,0.1);
+    transform: translateX(4px);
+  }
+  .option-btn:active {
+    transform: scale(0.98);
+  }
+  .option-emoji { font-size: 1.8rem; flex-shrink: 0; }
+
+  /* Loading Screen */
+  .loading-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 64px 36px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+  }
+
+  .spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(255,255,255,0.1);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { font-size: 1.1rem; color: #888; }
+
+  /* Results Screen */
+  .results-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .result-hero {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 40px 28px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  .type-badge {
+    display: inline-block;
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .type-nickname {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .type-subtitle {
+    color: #888;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+
+  .type-desc {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #bbb;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .stat-item {
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .stat-letter { font-size: 1.3rem; font-weight: 800; }
+  .stat-pct { font-size: 0.7rem; color: #888; margin-top: 2px; }
+  .stat-bar-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+  .stat-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease 0.3s;
+  }
+  .stat-bar.e { background: var(--accent); }
+  .stat-bar.i { background: var(--accent2); }
+  .stat-bar.s { background: var(--green); }
+  .stat-bar.n { background: var(--pink); }
+  .stat-bar.t { background: var(--gold); }
+  .stat-bar.f { background: var(--pink); }
+  .stat-bar.j { background: var(--accent); }
+  .stat-bar.p { background: var(--accent2); }
+
+  /* Compatibility Cards */
+  .section-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .compat-card {
+    background: rgba(255,255,255,0.03);
+    border-radius: 14px;
+    padding: 20px 14px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: transform 0.3s ease;
+  }
+  .compat-card:hover { transform: translateY(-4px); }
+
+  .compat-emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .compat-type { font-weight: 800; font-size: 1rem; }
+  .compat-reason { font-size: 0.75rem; color: #888; margin-top: 6px; line-height: 1.4; }
+
+  .compat-love { border-color: rgba(236,72,153,0.3); }
+  .compat-love .compat-type { color: var(--pink); }
+  .compat-hate { border-color: rgba(239,68,68,0.3); }
+  .compat-hate .compat-type { color: var(--red); }
+  .compat-avoid { border-color: rgba(245,158,11,0.3); }
+  .compat-avoid .compat-type { color: var(--gold); }
+
+  /* Career & City */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .info-card {
+    background: rgba(255,255,255,0.03);
+    border-radius: 14px;
+    padding: 20px 16px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .info-card .ic-icon { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+  .info-card .ic-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; }
+  .info-card .ic-content { font-size: 0.82rem; color: #aaa; line-height: 1.6; }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .tag {
+    background: rgba(124,58,237,0.15);
+    color: #a78bfa;
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .tag.green { background: rgba(16,185,129,0.15); color: #34d399; }
+  .tag.gold { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+  /* Quote */
+  .quote-card {
+    background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(6,182,212,0.1));
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    border: 1px solid rgba(124,58,237,0.2);
+  }
+  .quote-text {
+    font-size: 1.1rem;
+    font-style: italic;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .quote-author { font-size: 0.85rem; color: #888; }
+
+  /* Dog card */
+  .spirit-card {
+    text-align: center;
+  }
+  .spirit-card img {
+    max-width: 200px;
+    border-radius: 16px;
+    margin: 12px 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  /* Advice */
+  .advice-card {
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(236,72,153,0.1));
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+  .advice-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .advice-text { font-size: 1rem; line-height: 1.6; }
+
+  /* Buttons row */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .app { padding: 16px 12px 40px; }
+    .welcome-card { padding: 32px 20px; }
+    .welcome-card h1 { font-size: 1.6rem; }
+    .quiz-card { padding: 24px 16px; }
+    .question-text { font-size: 1.15rem; }
+    .type-badge { font-size: 2.5rem; letter-spacing: 4px; }
+    .compat-row { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .feature-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="nav-link">☯ 八字排盘</a>
+  <span class="nav-sep">|</span>
+  <a href="mbti.html" class="nav-link active">🧠 MBTI 人格</a>
+</nav>
+
+<div class="bg-animation">
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- Welcome Screen -->
+  <div class="screen active" id="welcome">
+    <div class="welcome-card">
+      <span class="logo-icon">🧠</span>
+      <h1>MBTI 人格探索者</h1>
+      <p class="subtitle">12 道不走寻常路的题目<br>揭开你的隐藏人格 · 找到灵魂伴侣 · 避开人生雷区<br>看看你最适合去哪座城市、干什么工作</p>
+      <button class="btn btn-primary" onclick="startQuiz()">
+        <span>🚀</span> 开始探索
+      </button>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <span class="fi-icon">💘</span>
+          <span class="fi-label">配对分析</span>
+        </div>
+        <div class="feature-item">
+          <span class="fi-icon">🏙️</span>
+          <span class="fi-label">城市推荐</span>
+        </div>
+        <div class="feature-item">
+          <span class="fi-icon">💼</span>
+          <span class="fi-label">职业匹配</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="screen" id="quiz">
+    <div class="quiz-card">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progressText">0 / 12</div>
+      <div class="question-number" id="questionNum">Q1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div class="screen" id="loading">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <p class="loading-text" id="loadingMsg">正在解析你的人格密码...</p>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="screen" id="results">
+    <div class="results-wrap" id="resultsWrap"></div>
+  </div>
+
+</div>
+
+<script>
+// ========== MBTI DATA ==========
+
+const MBTI_DATA = {
+  INTJ: {
+    name: '建筑师', emoji: '🏰', color: '#7c3aed',
+    desc: '你是一个战略型思考者。脑子里永远在下一盘大棋，对世界有自己的一套理解体系。表面冷静，内心狂热。你享受独处，但并非社恐——只是觉得大部分社交的ROI太低。',
+    careers: ['战略顾问', '科学家', '软件架构师', '投资分析师', '大学教授'],
+    cities: ['苏黎世', '新加坡', '东京', '柏林'],
+    love: { type:'ENFP', reason:'ENFP 的热情和创造力能融化你的理性外壳，而你的沉稳能让 TA 感到前所未有的安全感。' },
+    hate: { type:'ESFP', reason:'ESFP 活在当下的态度让你抓狂——你怎么能不做五年计划？！TA 觉得你太紧绷，你觉得 TA 太随意。' },
+    avoid: { type:'ESTJ', reason:'两个控制狂碰在一起就是权力的游戏。你们会因为"谁说了算"这种问题把气氛降到冰点。' },
+    famous: '埃隆·马斯克 / 牛顿'
+  },
+  INTP: {
+    name: '逻辑学家', emoji: '🔬', color: '#6366f1',
+    desc: '你对世界充满好奇心，脑子里装着一个维基百科。你喜欢分析事物的本质，讨厌被规则束缚。社交对你来说是选修课，熬夜钻研某个冷门话题才是正经事。',
+    careers: ['数据科学家', '哲学家', '游戏设计师', '研究员', '黑客'],
+    cities: ['斯德哥尔摩', '西雅图', '赫尔辛基', '京都'],
+    love: { type:'ENTJ', reason:'ENTJ 的领导力能把你那些散落的想法变成现实。TA 是你的"人间执行器"，你是 TA 的"脑力军师"。' },
+    hate: { type:'ESFJ', reason:'ESFJ 的"我们应该按传统来"和你的"为什么？给我一个逻辑理由"是永不完结的辩论赛。' },
+    avoid: { type:'ISFJ', reason:'ISFJ 需要情感确认，而你对此完全无感。TA 会觉得你冷漠，你会觉得 TA 情绪化。' },
+    famous: '爱因斯坦 / 玛丽·居里'
+  },
+  ENTJ: {
+    name: '指挥官', emoji: '👑', color: '#f59e0b',
+    desc: '你生来就是领导者。你有强烈的目标感和执行力，看问题一针见血。效率是你的信仰，浪费时间等于慢性自杀。别人眼中的困难，在你看来只是资源调配问题。',
+    careers: ['CEO', '政治家', '军事指挥官', '创业公司创始人', '管理咨询'],
+    cities: ['纽约', '伦敦', '迪拜', '上海'],
+    love: { type:'INTP', reason:'INTP 的深度思考让你欣赏，而你的果断能帮 TA 把想法落地。你们在一起是"大脑+行动"的完美组合。' },
+    hate: { type:'ISFP', reason:'ISFP 的随性和你的目标导向简直水火不容。你觉得 TA 没有追求，TA 觉得你活得太累。' },
+    avoid: { type:'ENTJ', reason:'两个指挥官在一起，谁听谁的？你们的相处模式很快会从"棋逢对手"升级成"军备竞赛"。' },
+    famous: '乔布斯 / 拿破仑'
+  },
+  ENTP: {
+    name: '辩论家', emoji: '🦊', color: '#f97316',
+    desc: '你的大脑是一台高速运转的灵感发电机。你喜欢挑战一切既有观念，包括你自己五分钟前说的话。别人的"不可能"在你这里是"试试看"。嘴炮王者，但内心其实很善良。',
+    careers: ['创业者', '律师', '记者', '广告创意总监', '产品经理'],
+    cities: ['旧金山', '巴塞罗那', '深圳', '特拉维夫'],
+    love: { type:'INFJ', reason:'INFJ 能理解你玩世不恭表面下的理想主义。TA 是你的精神锚点，你是 TA 的思维催化剂。' },
+    hate: { type:'ISFJ', reason:'ISFJ 觉得你太不靠谱，你觉得 TA 太守旧。你们的对话经常以你的"不如试试？"和 TA 的"不行"结束。' },
+    avoid: { type:'ISTJ', reason:'ISTJ 对规则和流程的执着会让你窒息。你要颠覆一切，TA 要维护一切。' },
+    famous: '达芬奇 / 马克·吐温'
+  },
+  INFJ: {
+    name: '提倡者', emoji: '🌙', color: '#8b5cf6',
+    desc: '你是人间少有的理想主义者。你有一种近乎超自然的共情能力，能感知到别人隐藏的情绪。你对世界有深刻的使命感，但也因此常常感到孤独——毕竟能理解你的人太少了。',
+    careers: ['心理咨询师', '作家', '非营利组织负责人', 'UX设计师', '教育工作者'],
+    cities: ['哥本哈根', '温哥华', '大理', '雷克雅未克'],
+    love: { type:'ENTP', reason:'ENTP 的思维活力能让你走出内耗，而你的深度能让 ENTP 找到灵魂共鸣。你们是"表面上不一样、骨子里是同一种人"。' },
+    hate: { type:'ESTP', reason:'ESTP 的实用主义和你的理想主义是两条平行线。TA 觉得你活在空中楼阁，你觉得 TA 没有灵魂。' },
+    avoid: { type:'ESTJ', reason:'ESTJ 的"效率至上"会碾碎你的敏感。TA 会用 Excel 表格来分析你的情绪，这让你想原地消失。' },
+    famous: '马丁·路德·金 / 特蕾莎修女'
+  },
+  INFP: {
+    name: '调停者', emoji: '🦋', color: '#ec4899',
+    desc: '你的内心是一个瑰丽的幻想世界。你有强烈的价值观和同理心，对美有独特的感知力。虽然外表看起来安静，但你的内心戏比 Netflix 剧集还丰富。你相信这个世界可以变得更好。',
+    careers: ['作家', '插画师', '心理咨询师', 'NGO工作者', '音乐人'],
+    cities: ['清迈', '墨尔本', '布拉格', '爱丁堡'],
+    love: { type:'ENFJ', reason:'ENFJ 能欣赏你的敏感和创造力，同时给你温柔的引导。TA 是你的"人间代言人"，你是 TA 的"灵感缪斯"。' },
+    hate: { type:'ESTJ', reason:'ESTJ 会对你说"别想太多，按流程来"。这句话能让你郁闷三天。TA 的务实和你的理想主义南辕北辙。' },
+    avoid: { type:'ISTP', reason:'ISTP 的冷漠实用主义会让你觉得自己不被理解。你需要深入的情感交流，TA 觉得那太麻烦了。' },
+    famous: '村上春树 / J.R.R.托尔金'
+  },
+  ENFJ: {
+    name: '主人公', emoji: '🌟', color: '#06b6d4',
+    desc: '你是天生的感召者。你有一种让人想追随的魅力，能精准感知他人的需求。你是朋友圈里的"心灵导师"，大型聚会的灵魂人物。但你也容易因为照顾了所有人而忘了照顾自己。',
+    careers: ['教师', 'HR总监', '政治家', '销售VP', '心理咨询师'],
+    cities: ['巴黎', '巴塞罗那', '曼谷', '洛杉矶'],
+    love: { type:'INFP', reason:'INFP 的纯粹和深度让你着迷。你能帮 TA 把内心的美好展示给世界，TA 能让你在喧嚣中找到一个安静角落。' },
+    hate: { type:'ISTP', reason:'ISTP 不需要你的帮助，这对你来说是致命打击。你的"为你好"在 TA 看来是"多管闲事"。' },
+    avoid: { type:'ESTJ', reason:'ESTJ 只认结果不认过程，而你关注的是每个人的感受。你们会因为管理风格的不同而不断摩擦。' },
+    famous: '奥巴马 / 奥普拉'
+  },
+  ENFP: {
+    name: '竞选者', emoji: '🌈', color: '#f59e0b',
+    desc: '你是快乐能量的传染源。你对一切新鲜事物充满热情，社交能力满级。你可以在派对上和陌生人聊三个小时，也能独自在家为一部电影哭成狗。你的天赋是让每个人觉得被看见。',
+    careers: ['记者', '公关经理', '创业顾问', '演员', '活动策划'],
+    cities: ['纽约', '柏林', '首尔', '墨尔本'],
+    love: { type:'INTJ', reason:'INTJ 是你遇到过最让人抓狂也最让人着迷的类型。TA 的神秘感让你想去探索，而你的热情能让 TA 破防。' },
+    hate: { type:'ISTJ', reason:'ISTJ 会把你所有的奇思妙想都用"这不现实"挡回来。你觉得 TA 是人间扫兴器，TA 觉得你是没长大的孩子。' },
+    avoid: { type:'ISFJ', reason:'ISFJ 需要的是稳定和可预测性，而你的人生信条是"计划是什么？能当饭吃吗"' },
+    famous: '罗宾·威廉姆斯 / 小罗伯特·唐尼'
+  },
+  ISTJ: {
+    name: '物流师', emoji: '⚙️', color: '#64748b',
+    desc: '你是秩序的守护者。你说到做到，靠谱到让身边人想给你上社保。你不需要花里胡哨的惊喜，稳定和诚信是你最看重的品质。你可能不是聚会上最有趣的人，但你一定是出问题时所有人第一个想到的人。',
+    careers: ['审计师', '法官', '项目经理', '军官', '数据分析师'],
+    cities: ['慕尼黑', '苏黎世', '新加坡', '多伦多'],
+    love: { type:'ESFP', reason:'ESFP 能把色彩带进你黑白分明的世界。TA 让你学会放松，而你能给 TA 一个真正可靠的港湾。' },
+    hate: { type:'ENFP', reason:'ENFP 的随性和你的严谨是天然冲突。TA 的"随机应变"在你眼里就是"不负责任"。' },
+    avoid: { type:'ENTP', reason:'ENTP 喜欢挑战一切规则——而你恰恰是那个制定和维护规则的人。你们的关系就像猫和扫地机器人。' },
+    famous: '乔治·华盛顿 / 沃伦·巴菲特'
+  },
+  ISFJ: {
+    name: '守卫者', emoji: '🛡️', color: '#84cc16',
+    desc: '你是温柔的保护者。你在乎身边的人，愿意默默付出而不求回报。你的细心和体贴是别人最大的安全感来源。你不喜欢成为焦点，但你做的每一件小事都让这个世界好了一点点。',
+    careers: ['护士', '社工', '行政经理', '图书管理员', '医生'],
+    cities: ['哥本哈根', '京都', '维也纳', '佛罗伦萨'],
+    love: { type:'ESTP', reason:'ESTP 能把你从舒适区拉出来看更大的世界。TA 用行动告诉你 "你值得被照顾"，而你会让 TA 第一次产生想要安稳下来的念头。' },
+    hate: { type:'ENTP', reason:'ENTP 喜欢颠覆和挑战，而你珍视传统和稳定。TA 觉得你太保守，你觉得 TA 太冒失。' },
+    avoid: { type:'INTP', reason:'你需要情感上的确认和回应，而 INTP 活在自己的逻辑世界里。你会觉得 TA 冷酷，TA 会觉得你黏人。' },
+    famous: '伊丽莎白二世 / 德蕾莎修女'
+  },
+  ESTJ: {
+    name: '总经理', emoji: '🏗️', color: '#dc2626',
+    desc: '你是天生的管理大师。你把秩序和效率刻在 DNA 里，任何混乱在你面前都会被整理成一个漂亮的 Excel 表格。你相信努力就有回报，规则就该遵守。你不是不讲情面，只是觉得先把事办好再谈感情。',
+    careers: ['CEO', '法官', '财务总监', '校长', '政府官员'],
+    cities: ['纽约', '伦敦', '新加坡', '香港'],
+    love: { type:'ISFP', reason:'ISFP 的温柔艺术气质能软化你的棱角。TA 让你看到世界不止有 KPI，还有路边一朵花的颜色。' },
+    hate: { type:'INFP', reason:'INFP 的理想主义在你看来是"不切实际"，你的务实建议在 TA 看来是"扼杀梦想"。' },
+    avoid: { type:'ENTP', reason:'ENTP 会挑战你建立的每一条规则，不是为了更好的方案，纯粹是为了挑战本身。这能把你逼疯。' },
+    famous: '撒切尔夫人 / 戈登·拉姆齐'
+  },
+  ESFJ: {
+    name: '执政官', emoji: '🤝', color: '#eab308',
+    desc: '你是社交的粘合剂。你有一种让人舒服的天赋——总能知道该说什么、该做什么。你关心社区和身边的人，是真正的"利他主义者"。但你也要小心，不要把别人的认可当作自我价值的唯一来源。',
+    careers: ['公关经理', '活动策划', 'HR总监', '销售经理', '小学校长'],
+    cities: ['罗马', '巴塞罗那', '首尔', '里约热内卢'],
+    love: { type:'ISTP', reason:'ISTP 的冷静独立恰好平衡了你的社交依赖。TA 教你享受独处，你教 TA 享受人群。' },
+    hate: { type:'INTP', reason:'INTP 完全不 care 社交礼仪，这让你的社交雷达彻底失灵。TA 觉得你的社交是"浪费时间"。' },
+    avoid: { type:'INTJ', reason:'INTJ 觉得社交大多是无意义的。你费心组织一场聚会，TA 全程面无表情，结束时会说"所以，这有什么用？"' },
+    famous: '泰勒·斯威夫特 / 比尔·克林顿'
+  },
+  ISTP: {
+    name: '鉴赏家', emoji: '🔧', color: '#78716c',
+    desc: '你是一个冷静的实干家。你能用双手解决别人用脑子都解决不了的问题。你不善言辞但行动力惊人。你对危机有一种奇特的免疫力——越紧急的时刻你越冷静。人生信条：别哔哔，动手干。',
+    careers: ['飞行员', '外科医生', '工程师', '法医', '赛车手'],
+    cities: ['奥斯陆', '西雅图', '蒙特利尔', '奥克兰'],
+    love: { type:'ESFJ', reason:'ESFJ 是你的人间说明书。TA 帮你理解那些你看不懂的社交规则，而你能在 TA 需要时给最实际的帮助。' },
+    hate: { type:'ENFJ', reason:'ENFJ 想要深入的情感连接，而你觉得"聊这么多不会累吗"。你的沉默会让 TA 抓狂。' },
+    avoid: { type:'INFP', reason:'你需要的是实际解决方案，INFP 需要的是情感共鸣。你们的对话像两个不同频道的电台。' },
+    famous: '布鲁斯·李 / 迈克尔·乔丹'
+  },
+  ISFP: {
+    name: '探险家', emoji: '🎨', color: '#a855f7',
+    desc: '你是一个安静的美学家。你对美有独特的感知力，生活在自己的艺术世界里。你不喜欢冲突，也不喜欢被束缚。你是那种会突然一个人去看展、一个人去爬山、一个人在咖啡馆画一个下午的人。',
+    careers: ['设计师', '摄影师', '花艺师', '厨师', '化妆师'],
+    cities: ['清迈', '冰岛', '巴厘岛', '波尔图'],
+    love: { type:'ESTJ', reason:'ESTJ 能给你一个稳定的大后方，让你安心做自己。TA 的靠谱让你觉得有依靠，而你能让 TA 的生活多一点诗意。' },
+    hate: { type:'ENTJ', reason:'ENTJ 的强势让你感到被压迫。你需要自主空间，而 TA 总想告诉你"最优解是什么"。' },
+    avoid: { type:'INTJ', reason:'INTJ 永远在思考未来，而你活在当下。TA 觉得你没规划，你觉得 TA 没乐趣。' },
+    famous: '迈克尔·杰克逊 / 弗里达·卡罗'
+  },
+  ESTP: {
+    name: '企业家', emoji: '🔥', color: '#ef4444',
+    desc: '你是肾上腺素上瘾者。你活在当下，动作比脑子快——但神奇的是你总能搞定。你是危机中的救火队员、派对中的气氛组。你的魅力是天生的，但耐心不是。你相信：先干了再说，大不了重来。',
+    careers: ['销售冠军', '急救医生', '特技演员', '创业者', '经纪人'],
+    cities: ['拉斯维加斯', '迪拜', '曼谷', '迈阿密'],
+    love: { type:'ISFJ', reason:'ISFJ 是你混乱生活中的稳定锚。TA 的温柔让你第一次有了"想安定下来"的冲动，而你让 TA 体验到了"冒险"是什么感觉。' },
+    hate: { type:'INFJ', reason:'INFJ 的深沉让你觉得太累了。你只想过好今天，而 TA 要和你讨论人生的意义。' },
+    avoid: { type:'INFP', reason:'你可能会不小心伤到 INFP 的玻璃心——不是故意的，但你说完就忘，TA 会想三天。' },
+    famous: '麦当娜 / 丘吉尔'
+  },
+  ESFP: {
+    name: '表演者', emoji: '🎭', color: '#f43f5e',
+    desc: '你是人间的小太阳。你的能量能照亮整个房间，和你在一起的人都会不自觉地笑起来。你享受人群、享受舞台、享受被关注的感觉。人生对你来说就是一场盛大的演出，你要当好主角。',
+    careers: ['演员', '销售', '导游', '活动主持人', '健身教练'],
+    cities: ['洛杉矶', '曼谷', '里约热内卢', '伊斯坦布尔'],
+    love: { type:'ISTJ', reason:'ISTJ 的沉稳能让你这艘到处漂的船有个锚。TA 帮你打理好一切，让你放心去闪耀。' },
+    hate: { type:'INTJ', reason:'INTJ 觉得你的社交是在"消耗生命"。你精心策划的惊喜，在 TA 看来是"不必要的变量"。' },
+    avoid: { type:'INTP', reason:'你和 INTP 的世界是两个星球。你需要人群和关注，TA 需要独处和安静思考。互相理解的成本太高。' },
+    famous: '玛丽莲·梦露 / 休·杰克曼'
+  }
+};
+
+// ========== QUIZ QUESTIONS ==========
+const QUESTIONS = [
+  // E vs I (3 questions: 0,1,2)
+  {
+    text: '周五晚上，你突然收到两个邀请：一个陌生人的大型派对，一个好友的深夜谈心。你的心更偏向哪边？',
+    options: [
+      { text: '陌生人派对！认识新朋友多刺激', emoji: '🎉', score: { E: 1 } },
+      { text: '好友深夜谈心，深度交流才治愈', emoji: '🌙', score: { I: 1 } }
+    ]
+  },
+  {
+    text: '你独自一个人在机场候机，旁边有个看起来很友善的陌生人。你会？',
+    options: [
+      { text: '主动搭话，说不定聊出一段故事', emoji: '💬', score: { E: 1 } },
+      { text: '戴上耳机，享受难得的独处时光', emoji: '🎧', score: { I: 1 } }
+    ]
+  },
+  {
+    text: '一个项目有两种工作方式：一种是每天开会脑暴的团队协作，一种是给你一份文档让你自己研究。你更享受哪一种？',
+    options: [
+      { text: '团队脑暴，思想的碰撞才有火花', emoji: '⚡', score: { E: 1 } },
+      { text: '独立研究，沉浸式的效率最高', emoji: '📖', score: { I: 1 } }
+    ]
+  },
+  // S vs N (3 questions: 3,4,5)
+  {
+    text: '你走进一家从没去过的餐厅，你会更依赖什么来点菜？',
+    options: [
+      { text: '看大众点评的评分和推荐菜，数据不会骗人', emoji: '⭐', score: { S: 1 } },
+      { text: '凭感觉，看菜名和描述想象味道，踩雷也是体验', emoji: '🔮', score: { N: 1 } }
+    ]
+  },
+  {
+    text: '老板让你做一个汇报。你的第一反应是？',
+    options: [
+      { text: '收集数据、案例、事实，让每个结论都有依据支撑', emoji: '📊', score: { S: 1 } },
+      { text: '先想清楚核心观点和故事线，框架比细节重要', emoji: '🎯', score: { N: 1 } }
+    ]
+  },
+  {
+    text: '朋友跟你讲了一个困扰，你更倾向于怎么回应？',
+    options: [
+      { text: '"我之前也遇到过类似的情况..." 用具体经验来共情', emoji: '🫂', score: { S: 1 } },
+      { text: '"你有没有想过这背后可能是..." 帮你分析深层原因', emoji: '💡', score: { N: 1 } }
+    ]
+  },
+  // T vs F (3 questions: 6,7,8)
+  {
+    text: '你和伴侣因为一件事意见不合。你更倾向于？',
+    options: [
+      { text: '列出各自的理由，用逻辑来说服对方', emoji: '📝', score: { T: 1 } },
+      { text: '先安抚情绪，关系比谁对谁错更重要', emoji: '💗', score: { F: 1 } }
+    ]
+  },
+  {
+    text: '如果让你当面试官，你最看重应聘者的什么？',
+    options: [
+      { text: '能力和经验，能不能胜任这个岗位', emoji: '💪', score: { T: 1 } },
+      { text: '价值观和性格，能不能融入这个团队', emoji: '🤗', score: { F: 1 } }
+    ]
+  },
+  {
+    text: '你做了一个很棒的作品，但被人在网上毫不客气地指出一堆问题。你的第一反应是？',
+    options: [
+      { text: '"他说得对不对？对的就改进，不对的不用管"', emoji: '🛠️', score: { T: 1 } },
+      { text: '"好吧虽然可能说得有道理，但我还是有点难过..."', emoji: '🥲', score: { F: 1 } }
+    ]
+  },
+  // J vs P (3 questions: 9,10,11)
+  {
+    text: '要出去旅行一周。你的行李箱是哪种状态？',
+    options: [
+      { text: '提前按天搭配好衣服，连备用药都分装好了', emoji: '🧳', score: { J: 1 } },
+      { text: '出发前两小时开始往箱子里扔东西，差不多就行', emoji: '🎒', score: { P: 1 } }
+    ]
+  },
+  {
+    text: '在街上看到"自由拥抱"的牌子，你会？',
+    options: [
+      { text: '停下来想一想：这个人是真心还是作秀？再决定', emoji: '🤔', score: { J: 1 } },
+      { text: '管它呢，先抱一个再说，生活需要一点冲动', emoji: '🤗', score: { P: 1 } }
+    ]
+  },
+  {
+    text: '你的日历 APP 长什么样？',
+    options: [
+      { text: '每一格都塞满了，颜色分类、提前两周就开始规划', emoji: '📅', score: { J: 1 } },
+      { text: '空的。或者记了一些东西但从来不看', emoji: '🤷', score: { P: 1 } }
+    ]
+  }
+];
+
+// ========== APP STATE ==========
+let scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+let currentQuestion = 0;
+let resultType = '';
+
+// ========== SCREEN MANAGEMENT ==========
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ========== WELCOME ==========
+function startQuiz() {
+  scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+  currentQuestion = 0;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+// ========== QUIZ ==========
+function renderQuestion() {
+  const q = QUESTIONS[currentQuestion];
+  document.getElementById('questionNum').textContent = `Q${currentQuestion + 1}`;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressBar').style.width = `${(currentQuestion / QUESTIONS.length) * 100}%`;
+  document.getElementById('progressText').textContent = `${currentQuestion} / ${QUESTIONS.length}`;
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-emoji">${opt.emoji}</span> ${opt.text}`;
+    btn.addEventListener('click', () => selectOption(i));
+    wrap.appendChild(btn);
+  });
+}
+
+function selectOption(index) {
+  const opt = QUESTIONS[currentQuestion].options[index];
+  for (const [key, val] of Object.entries(opt.score)) {
+    scores[key] += val;
+  }
+
+  currentQuestion++;
+  if (currentQuestion < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    calculateResult();
+  }
+}
+
+// ========== RESULT CALCULATION ==========
+function calculateResult() {
+  showScreen('loading');
+
+  const loadingMessages = [
+    '正在解析你的人格密码...',
+    '翻遍心理学教材中...',
+    '比对 16 型人格数据库...',
+    '计算你的灵魂配对指数...',
+    '扫描全球城市数据库...',
+    '即将揭晓你的隐藏人格...'
+  ];
+  let msgIdx = 0;
+  const msgEl = document.getElementById('loadingMsg');
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMessages.length;
+    msgEl.textContent = loadingMessages[msgIdx];
+  }, 800);
+
+  const type = [
+    scores.E > scores.I ? 'E' : 'I',
+    scores.S > scores.N ? 'S' : 'N',
+    scores.T > scores.F ? 'T' : 'F',
+    scores.J > scores.P ? 'J' : 'P'
+  ].join('');
+
+  resultType = type;
+
+  // Calculate percentages
+  const pct = (a, b) => {
+    const total = a + b;
+    if (total === 0) return 50;
+    return Math.round((a / total) * 100);
+  };
+
+  const stats = {
+    E: pct(scores.E, scores.I), I: pct(scores.I, scores.E),
+    S: pct(scores.S, scores.N), N: pct(scores.N, scores.S),
+    T: pct(scores.T, scores.F), F: pct(scores.F, scores.T),
+    J: pct(scores.J, scores.P), P: pct(scores.P, scores.J)
+  };
+
+  // Simulate loading then show results
+  setTimeout(() => {
+    clearInterval(msgInterval);
+    showResults(type, stats);
+  }, 2200);
+}
+
+// ========== SHOW RESULTS ==========
+async function showResults(type, stats) {
+  const data = MBTI_DATA[type];
+  const pcts = { E: stats.E, I: stats.I, S: stats.S, N: stats.N, T: stats.T, F: stats.F, J: stats.J, P: stats.P };
+
+  const html = `
+    <div class="result-hero">
+      <div style="font-size:4rem;margin-bottom:8px;">${data.emoji}</div>
+      <div class="type-badge">${type}</div>
+      <div class="type-nickname">${data.name}</div>
+      <div class="type-subtitle">「${data.famous}」</div>
+      <p class="type-desc">${data.desc}</p>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-letter" style="color:${scores.E>scores.I?'#7c3aed':'#06b6d4'}">${scores.E>scores.I?'E':'I'}</div>
+          <div class="stat-pct">${Math.max(scores.E,scores.I) > 0 ? stats[scores.E>scores.I?'E':'I'] : 50}%</div>
+          <div class="stat-bar-wrap"><div class="stat-bar ${scores.E>scores.I?'e':'i'}" style="width:${Math.max(scores.E,scores.I) > 0 ? stats[scores.E>scores.I?'E':'I'] : 50}%"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-letter" style="color:${scores.S>scores.N?'#10b981':'#ec4899'}">${scores.S>scores.N?'S':'N'}</div>
+          <div class="stat-pct">${Math.max(scores.S,scores.N) > 0 ? stats[scores.S>scores.N?'S':'N'] : 50}%</div>
+          <div class="stat-bar-wrap"><div class="stat-bar ${scores.S>scores.N?'s':'n'}" style="width:${Math.max(scores.S,scores.N) > 0 ? stats[scores.S>scores.N?'S':'N'] : 50}%"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-letter" style="color:${scores.T>scores.F?'#f59e0b':'#ec4899'}">${scores.T>scores.F?'T':'F'}</div>
+          <div class="stat-pct">${Math.max(scores.T,scores.F) > 0 ? stats[scores.T>scores.F?'T':'F'] : 50}%</div>
+          <div class="stat-bar-wrap"><div class="stat-bar ${scores.T>scores.F?'t':'f'}" style="width:${Math.max(scores.T,scores.F) > 0 ? stats[scores.T>scores.F?'T':'F'] : 50}%"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-letter" style="color:${scores.J>scores.P?'#7c3aed':'#06b6d4'}">${scores.J>scores.P?'J':'P'}</div>
+          <div class="stat-pct">${Math.max(scores.J,scores.P) > 0 ? stats[scores.J>scores.P?'J':'P'] : 50}%</div>
+          <div class="stat-bar-wrap"><div class="stat-bar ${scores.J>scores.P?'j':'p'}" style="width:${Math.max(scores.J,scores.P) > 0 ? stats[scores.J>scores.P?'J':'P'] : 50}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compatibility -->
+    <div class="section-card">
+      <div class="section-title"><span>💘</span> 灵魂配对分析</div>
+      <div class="compat-row">
+        <div class="compat-card compat-love">
+          <span class="compat-emoji">❤️</span>
+          <div style="font-size:0.75rem;color:#888;margin-bottom:4px;">最心动</div>
+          <div class="compat-type">${data.love.type}</div>
+          <div class="compat-reason">${data.love.reason}</div>
+        </div>
+        <div class="compat-card compat-avoid">
+          <span class="compat-emoji">⚠️</span>
+          <div style="font-size:0.75rem;color:#888;margin-bottom:4px;">会炸毛</div>
+          <div class="compat-type">${data.hate.type}</div>
+          <div class="compat-reason">${data.hate.reason}</div>
+        </div>
+        <div class="compat-card compat-hate">
+          <span class="compat-emoji">🚫</span>
+          <div style="font-size:0.75rem;color:#888;margin-bottom:4px;">最好远离</div>
+          <div class="compat-type">${data.avoid.type}</div>
+          <div class="compat-reason">${data.avoid.reason}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Career & City -->
+    <div class="section-card">
+      <div class="section-title"><span>🧭</span> 适合你的方向</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <span class="ic-icon">💼</span>
+          <div class="ic-title">适合的职业</div>
+          <div class="tag-list">
+            ${data.careers.map(c => `<span class="tag">${c}</span>`).join('')}
+          </div>
+        </div>
+        <div class="info-card">
+          <span class="ic-icon">🏙️</span>
+          <div class="ic-title">适合的城市</div>
+          <div class="tag-list">
+            ${data.cities.map(c => `<span class="tag green">${c}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spirit Animal (dog API) -->
+    <div class="section-card spirit-card" id="spiritCard">
+      <div class="section-title"><span>🐕</span> 你的精神体（狗狗版）</div>
+      <div id="spiritDog" style="min-height:60px;display:flex;align-items:center;justify-content:center;">
+        <div class="spinner" style="width:40px;height:40px;"></div>
+      </div>
+      <p style="font-size:0.75rem;color:#666;margin-top:8px;">来自 Dog CEO API — 每个 MBTI 类型都有一只灵魂狗狗</p>
+    </div>
+
+    <!-- Quote -->
+    <div class="section-card" id="quoteCard">
+      <div class="section-title"><span>💬</span> 今日箴言</div>
+      <div id="quoteContent" style="min-height:40px;display:flex;align-items:center;justify-content:center;">
+        <div class="spinner" style="width:40px;height:40px;"></div>
+      </div>
+      <p style="font-size:0.75rem;color:#666;margin-top:8px;">来自 Quotable API</p>
+    </div>
+
+    <!-- Advice -->
+    <div class="section-card" id="adviceCard">
+      <div class="section-title"><span>🎱</span> 命运的建议</div>
+      <div id="adviceContent" style="min-height:40px;display:flex;align-items:center;justify-content:center;">
+        <div class="spinner" style="width:40px;height:40px;"></div>
+      </div>
+      <p style="font-size:0.75rem;color:#666;margin-top:8px;">来自 Advice Slip API — 给你的专属人生建议</p>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startQuiz()">
+        <span>🔄</span> 重新测试
+      </button>
+      <button class="btn btn-secondary" onclick="shareResult('${type}')">
+        <span>📤</span> 分享结果
+      </button>
+    </div>
+  `;
+
+  const wrap = document.getElementById('resultsWrap');
+  wrap.innerHTML = html;
+  showScreen('results');
+
+  // Fetch APIs in parallel
+  fetchDog(type);
+  fetchQuote(type);
+  fetchAdvice(type);
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========== API CALLS ==========
+
+async function fetchDog(type) {
+  try {
+    // Map MBTI types to dog breeds
+    const breedMap = {
+      INTJ: 'husky', INTP: 'shiba', ENTJ: 'germanshepherd', ENTP: 'collie',
+      INFJ: 'samoyed', INFP: 'goldenretriever', ENFJ: 'labrador', ENFP: 'dalmatian',
+      ISTJ: 'rottweiler', ISFJ: 'pug', ESTJ: 'doberman', ESFJ: 'corgi',
+      ISTP: 'akita', ISFP: 'greyhound', ESTP: 'pitbull', ESFP: 'pomeranian'
+    };
+    const breed = breedMap[type] || 'retriever';
+    const resp = await fetch(`https://dog.ceo/api/breed/${breed}/images/random`);
+    if (!resp.ok) throw new Error('API error');
+    const data = await resp.json();
+    document.getElementById('spiritDog').innerHTML = `
+      <img src="${data.message}" alt="灵魂狗狗" onerror="this.parentElement.innerHTML='<p style=color:#888>🐾 狗狗正在赶来的路上...</p>'">
+    `;
+  } catch {
+    document.getElementById('spiritDog').innerHTML = '<p style="color:#888">🐾 你的灵魂狗狗今天出门溜自己了，稍后再来...</p>';
+  }
+}
+
+async function fetchQuote(type) {
+  try {
+    const resp = await fetch('https://api.quotable.io/random?maxLength=120');
+    if (!resp.ok) throw new Error('API error');
+    const data = await resp.json();
+    document.getElementById('quoteContent').innerHTML = `
+      <div class="quote-card" style="width:100%">
+        <p class="quote-text">"${data.content}"</p>
+        <p class="quote-author">— ${data.author}</p>
+      </div>
+    `;
+  } catch {
+    // Fallback quotes per type
+    const fallbacks = {
+      INTJ: { content: '世界不关心你的自尊，世界只关心你做出的成就。', author: '比尔·盖茨' },
+      INTP: { content: '重要的是不要停止提问。好奇心有其存在的理由。', author: '爱因斯坦' },
+      ENTJ: { content: '你的时间有限，不要浪费在过别人的生活上。', author: '乔布斯' },
+      ENTP: { content: '疯狂就是一遍遍做同样的事，却期待不同的结果。', author: '爱因斯坦' },
+      INFJ: { content: '成为你希望在世界上看到的变化。', author: '甘地' },
+      INFP: { content: '做你自己，其他人都已经被占了。', author: '王尔德' },
+      ENFJ: { content: '领导力不是掌控一切，而是照顾好你负责的人。', author: '西蒙·斯涅克' },
+      ENFP: { content: '生活要么是一场冒险，要么什么都不是。', author: '海伦·凯勒' },
+      ISTJ: { content: '成功不是偶然的，而是努力、坚持和学习的结果。', author: '科林·鲍威尔' },
+      ISFJ: { content: '善良是一种语言，聋人可以听到，盲人可以看到。', author: '马克·吐温' },
+      ESTJ: { content: '纪律是目标与成就之间的桥梁。', author: '吉姆·罗恩' },
+      ESFJ: { content: '没有人会因为给予而变穷。', author: '安妮·弗兰克' },
+      ISTP: { content: '我听过且忘记，我看到且记住，我做过且理解。', author: '孔子' },
+      ISFP: { content: '艺术不是你看什么，而是你让别人看到什么。', author: '德加' },
+      ESTP: { content: '生活不是等待暴风雨过去，而是学会在雨中舞蹈。', author: '未知' },
+      ESFP: { content: '你只活一次，但如果你活得好，一次就足够。', author: '梅·韦斯特' }
+    };
+    const fb = fallbacks[type] || { content: '认识你自己。', author: '苏格拉底' };
+    document.getElementById('quoteContent').innerHTML = `
+      <div class="quote-card" style="width:100%">
+        <p class="quote-text">"${fb.content}"</p>
+        <p class="quote-author">— ${fb.author}</p>
+      </div>
+    `;
+  }
+}
+
+async function fetchAdvice(type) {
+  try {
+    const resp = await fetch('https://api.adviceslip.com/advice');
+    if (!resp.ok) throw new Error('API error');
+    const data = await resp.json();
+    document.getElementById('adviceContent').innerHTML = `
+      <div class="advice-card" style="width:100%">
+        <span class="advice-icon">🎱</span>
+        <p class="advice-text">${data.slip.advice}</p>
+      </div>
+    `;
+  } catch {
+    // Fallback advice per type
+    const fallbacks = {
+      INTJ: '偶尔让别人赢一次。不是因为你错了，而是因为关系有时比正确更重要。',
+      INTP: '今天就把那个想了三个月的项目开始做吧。哪怕只做5分钟。',
+      ENTJ: '慢下来。不是所有人都能跟上你的速度，给他们一点时间。',
+      ENTP: '有时候，坚持一个想法比想出新想法更难，但也更有价值。',
+      INFJ: '记得给自己也留一点空间。你不能一直在照顾别人。',
+      INFP: '你的敏感不是弱点。它是你看世界的独特方式。',
+      ENFJ: '今天至少做一件只为自己而不是为别人的事。',
+      ENFP: '别担心那些没选的路，你走的这条已经很精彩了。',
+      ISTJ: '偶尔打破一次规则，不会天塌下来的。试试看。',
+      ISFJ: '学会说"不"。你的善良需要有边界。',
+      ESTJ: '不是所有事情都需要在你的掌控之中。放手也是一种能力。',
+      ESFJ: '别让别人的期待定义你。你自己的感受一样重要。',
+      ISTP: '有时候和别人分享你的想法，不是为了求帮助，而是为了建立连接。',
+      ISFP: '你的作品不需要完美才能被看见。分享它吧。',
+      ESTP: '今天试着坐下来，什么也不做，就享受片刻的安静。',
+      ESFP: '偶尔一个人待着也是可以的。你不是非得一直在聚光灯下。'
+    };
+    const fb = fallbacks[type] || '相信你的直觉。它比你想象的更可靠。';
+    document.getElementById('adviceContent').innerHTML = `
+      <div class="advice-card" style="width:100%">
+        <span class="advice-icon">🎱</span>
+        <p class="advice-text">${fb}</p>
+      </div>
+    `;
+  }
+}
+
+function shareResult(type) {
+  const data = MBTI_DATA[type];
+  const text = `🧠 我的 MBTI 人格是：${type} - ${data.name} ${data.emoji}\n💘 最心动：${data.love.type}\n⚠️ 会炸毛：${data.hate.type}\n🚫 最好远离：${data.avoid.type}\n\n你也来测测？`;
+  if (navigator.share) {
+    navigator.share({ title: `我是 ${type} - ${data.name}`, text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('结果已复制到剪贴板！📋');
+    }).catch(() => {});
+  }
+}
+</script>
+</body>
+</html>

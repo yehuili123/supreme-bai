@@ -97,6 +97,34 @@
     border-radius: 1px;
   }
 
+  .top-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 1.2rem;
+  }
+  .nav-link {
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: all 0.3s;
+  }
+  .nav-link:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+  .nav-link.active {
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold);
+  }
+  .nav-sep { color: var(--border); }
+
   /* Form Section */
   .form-card {
     background: rgba(255,255,255,0.7);
@@ -579,6 +607,11 @@
     <h1>八字排盘</h1>
     <p class="subtitle">Four Pillars of Destiny</p>
     <div class="divider"></div>
+    <nav class="top-nav">
+      <a href="index.html" class="nav-link active">☯ 八字排盘</a>
+      <span class="nav-sep">|</span>
+      <a href="mbti.html" class="nav-link">🧠 MBTI 人格</a>
+    </nav>
   </header>
 
   <!-- Input Form -->
